@@ -886,6 +886,32 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'contextReport',
+    summary: 'Read-only corpus analyzer for persisted Sessions.',
+    description: 'Read-only corpus analyzer for persisted Sessions.\n\nThe service never writes: ContextReportService.analyze is a pure fold, and ContextReportService.corpus only lists and reads stored logs through `ctx.sessionPersistence`. A Session whose backend or format refuses a read is reported in the corpus as refused instead of aborting the whole run.',
+    methods: [
+      {
+        signature: 'analyze(header: SessionHeader, events: readonly SessionEvent[]): SessionFocusProfile',
+        description: 'Fold one Session\'s events into its focus profile.\n\nThe caller passes exactly the events to analyze: a subagent child\'s inherited prefix is excluded by slicing at the stored inherited event count.',
+        parameters: [{ name: 'header', description: 'stored Session header supplying identity, creation time, and delegation depth.' }, { name: 'events', description: 'durable events in seq order.' }],
+        returns: 'the Session focus profile with a measurement label per metric.',
+      },
+      {
+        signature: 'async corpus(request: CorpusRequest = {}): Promise<CorpusReport>',
+        description: 'Analyze the persisted corpus.\n\n`limit` selects the most recently created Sessions after the subagent selector applies. A listed Session that the backend or format refuses to read is recorded in `refused`; the remaining Sessions still produce a report.',
+        parameters: [{ name: 'request', description: 'optional Session bound and subagent selector.' }],
+        returns: 'the corpus report, including per-Session profiles and per-depth aggregates.',
+        throws: ['{TypeError} when `limit` is not a positive safe integer.'],
+      },
+      {
+        signature: 'render(report: CorpusReport): string',
+        description: 'Render one corpus report as deterministic Markdown.',
+        parameters: [{ name: 'report', description: 'the report to render.' }],
+        returns: 'Markdown text with one measurement label beside every number.',
+      },
+    ],
+  },
+  {
     key: 'cotTranslation',
     summary: 'Optional reasoning translation delegates Session-bound storage to the translator.',
     description: 'Optional reasoning translation delegates Session-bound storage to the translator.',
@@ -2185,6 +2211,67 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Create one Goal through the remote boundary.',
         parameters: [{ name: 'agent', description: 'exact live Agent resolved from the wire identity.' }, { name: 'request', description: 'objective and optional round cap.' }],
         returns: 'the created Goal identity.',
+      },
+    ],
+  },
+  {
+    key: 'harnessSuite',
+    summary: 'Loads task suites from disk and resolves their deterministic evolve/held-out partitions.',
+    description: 'Loads task suites from disk and resolves their deterministic evolve/held-out partitions. Suites are cached per canonical root and indexed by suite id, so a split resolves against the most recently loaded suite that declares its id.',
+    methods: [
+      {
+        signature: 'async load(path: string): Promise<HarnessSuite>',
+        description: 'Load and cache one suite rooted at `path`.',
+        parameters: [{ name: 'path', description: 'directory holding `suite.yaml` and `tasks/`; a relative path resolves against the filesystem provider\'s working directory.' }],
+        returns: 'the validated suite; a repeated load of the same root returns the cached instance instead of reading the files again.',
+        throws: ['{@link HarnessError} `HARNESS_SUITE_INVALID` or `HARNESS_SUITE_UNSPLITTABLE` for an unusable suite; the failed root is not cached, so a corrected suite loads next time.'],
+      },
+      {
+        signature: 'split(suite: HarnessSuite, request: Omit<SplitRequest, \'suite\'>): SuiteSplit',
+        description: 'Compute the deterministic split of a loaded suite.',
+        parameters: [{ name: 'suite', description: 'suite whose current task set is partitioned.' }, { name: 'request', description: 'held-out fraction and campaign salt.' }],
+        returns: 'the held-out and evolve task ids in `sha256` order.',
+        throws: ['{@link HarnessError} `HARNESS_SUITE_INVALID` or `HARNESS_SUITE_UNSPLITTABLE` for an unusable request.'],
+      },
+      {
+        signature: 'select(split: SuiteSplit, which: \'evolve\' | \'heldOut\', ids?: readonly TaskId[]): readonly HarnessTask[]',
+        description: 'Resolve task ids declared by one side of a split.',
+        parameters: [{ name: 'split', description: 'split produced by {@link split} for a loaded suite.' }, { name: 'which', description: 'split side to select from.' }, { name: 'ids', description: 'subset to resolve; omission selects every task on that side.' }],
+        returns: 'the selected tasks in split order.',
+        throws: ['{@link HarnessError} `HARNESS_SUITE_INVALID` when the suite is not loaded, a requested id is not declared by that side, or a split id does not resolve to a task, so a held-out id can never be selected as an evolve task.'],
+      },
+    ],
+  },
+  {
+    key: 'harnessTrial',
+    summary: 'Runs candidate compositions against a task suite.',
+    description: 'Runs candidate compositions against a task suite. The service owns the `harness_trial` domain and the in-memory trial cache; every task executes in its own child process and is decided by its own verifier.',
+    methods: [
+      {
+        signature: 'resolvedEntries(): Promise<readonly ResolvedEntry[]>',
+        description: 'Read the composition the live Loader resolved in this process.\n\n`dsh --dump-config` is not a usable source: it prints `!!js` expressions unevaluated and applies no schema defaults, so a base taken from it would put literal expression text into every candidate that completes a config.',
+        parameters: [],
+        returns: 'every resolved row, in Loader order, with its post-schema config.',
+        throws: ['{@link HarnessError} `HARNESS_CANDIDATE_UNRESOLVED` when no live Loader owns this process, because no other source is resolved.'],
+      },
+      {
+        signature: 'defaultProfile(): string',
+        description: 'Profile this deployment configured for child boots.',
+        parameters: [],
+        returns: 'the configured profile name.',
+      },
+      {
+        signature: 'get(id: TrialId): TrialResult | undefined',
+        description: 'Replay a stored trial by identity.',
+        parameters: [{ name: 'id', description: 'trial identity.' }],
+        returns: 'the stored trial result, or undefined when no such trial exists.',
+      },
+      {
+        signature: 'async run(request: TrialRequest): Promise<TrialResult>',
+        description: 'Run one materialised revision against one suite split and store the result.\n\nTasks run in split order and sequentially unless `concurrency` raises the bound. Each task runs `rolloutsPerTask` independent children; the task passes only when every rollout\'s verifier exited zero, and its score is the mean pass rate.',
+        parameters: [{ name: 'request', description: 'suite, split, revision, profile, rollouts, and owning Session.' }],
+        returns: 'the stored trial result, with tasks in split order.',
+        throws: ['{@link HarnessError} `HARNESS_USAGE_MISSING` when a successful child reported no token accounting, and `HARNESS_TRIAL_ABORTED` when the request signal fired.'],
       },
     ],
   },
@@ -6963,6 +7050,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CompactionId = Branded<\'CompactionId\'>;',
   },
   {
+    name: 'CompactionProfile',
+    declaration: 'export interface CompactionProfile {\n    readonly count: number;\n    readonly summaries: number;\n    readonly prunes: number;\n    readonly shadowedTokenCount: number;\n}',
+  },
+  {
     name: 'CompactionResult',
     declaration: 'export interface CompactionResult {\n    compactionId: CompactionId;\n    sourceCommandId?: CommandId;\n    startSeq: SessionSeq;\n    summarySeq: SessionSeq;\n    endSeq: SessionSeq;\n    summary: ContentBlock[];\n    shadowedRange: {\n        start: SessionSeq;\n        end: SessionSeq;\n    };\n    shadowedSeqs: SessionSeq[];\n    shadowedTokenCount: number;\n}',
   },
@@ -7203,6 +7294,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface CordisRuntimeTreeReader {\n    getTree(): Promise<CordisRuntimeTree>;\n}',
   },
   {
+    name: 'CorpusAggregate',
+    declaration: 'export interface CorpusAggregate {\n    readonly sessions: number;\n    readonly requests: number;\n    readonly meanRequestsPerSession: number;\n    readonly contextBytes: number;\n    readonly share: ShareProfile;\n    readonly supersededRuntimeContext: SizeCount;\n    readonly toolSurface: ToolSurfaceAggregate;\n    readonly skillCatalog: SkillCatalogAggregate;\n    readonly resultBytes: ResultBytesAggregate;\n    readonly toolResultCost: ToolResultCost[];\n    readonly waste: WasteProfile;\n    readonly tokens: TokenProfile;\n    readonly compaction: CompactionProfile;\n    readonly exactness: ExactnessMap;\n}',
+  },
+  {
+    name: 'CorpusReport',
+    declaration: 'export interface CorpusReport {\n    readonly scope: CorpusScope;\n    readonly aggregate: CorpusAggregate;\n    readonly byDelegationDepth: DelegationDepthAggregate[];\n    readonly sessions: SessionFocusProfile[];\n    readonly refused: RefusedSession[];\n}',
+  },
+  {
+    name: 'CorpusRequest',
+    declaration: 'export interface CorpusRequest {\n    readonly limit?: number;\n    readonly includeSubagents?: boolean;\n}',
+  },
+  {
+    name: 'CorpusScope',
+    declaration: 'export interface CorpusScope {\n    readonly includeSubagents: boolean;\n    readonly limit: number | null;\n    readonly matchedSessions: number;\n    readonly analyzedSessions: number;\n}',
+  },
+  {
     name: 'CotTranslationPreferences',
     declaration: 'export interface CotTranslationPreferences {\n    provider: TranslationProvider;\n    targetLanguage: string;\n}',
   },
@@ -7367,6 +7474,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type DeepSeekLlmApiJson = null | boolean | number | string | DeepSeekLlmApiJson[] | {\n    [key: string]: DeepSeekLlmApiJson;\n};',
   },
   {
+    name: 'DelegationDepthAggregate',
+    declaration: 'export interface DelegationDepthAggregate {\n    readonly depth: number;\n    readonly aggregate: CorpusAggregate;\n}',
+  },
+  {
     name: 'DeliveryRetentionBounds',
     declaration: 'export interface DeliveryRetentionBounds {\n    readonly days: number;\n    readonly records: number;\n}',
   },
@@ -7519,6 +7630,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EveryScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'every\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly everySeconds: number;\n    readonly scheduledAt: string;\n}',
   },
   {
+    name: 'Exactness',
+    declaration: 'export type Exactness = \'exact\' | \'approximate\';',
+  },
+  {
+    name: 'ExactnessMap',
+    declaration: 'export type ExactnessMap = Readonly<Record<FocusMetric, Exactness>>;',
+  },
+  {
     name: 'FeedbackCategory',
     declaration: 'export type FeedbackCategory = \'task-result\' | \'instruction-following\' | \'product-interaction\' | \'service-stability\' | \'resource-cost\' | \'security-privacy-permission\' | \'other\';',
   },
@@ -7561,6 +7680,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'FinishReasonMap',
     declaration: 'export interface FinishReasonMap {\n    \'stop\': {\n        kind: \'stop\';\n    };\n    \'tool-calls\': {\n        kind: \'tool-calls\';\n    };\n    \'max-tokens\': {\n        kind: \'max-tokens\';\n    };\n    \'aborted\': {\n        kind: \'aborted\';\n        failure: LlmFailure;\n    };\n    \'error\': {\n        kind: \'error\';\n        failure: LlmFailure;\n    };\n}',
+  },
+  {
+    name: 'FocusMetric',
+    declaration: 'export type FocusMetric = \'requests\' | \'contextBytes\' | \'share.bytes\' | \'share.tokens\' | \'supersededRuntimeContext\' | \'toolSurface\' | \'skillCatalog\' | \'resultBytes\' | \'largestResults\' | \'toolResultCost\' | \'waste\' | \'tokens\' | \'compaction.count\' | \'compaction.shadowedTokenCount\';',
   },
   {
     name: 'ForgeActionFailure',
@@ -8037,6 +8160,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'HarnessError',
     declaration: 'export class HarnessError extends Error {\n    readonly code: string;\n    constructor(message: string, code: string, options?: ErrorOptions);\n}',
+  },
+  {
+    name: 'HarnessSuite',
+    declaration: 'export interface HarnessSuite {\n    readonly id: SuiteId;\n    readonly root: string;\n    readonly description: string | undefined;\n    readonly tasks: readonly HarnessTask[];\n}',
+  },
+  {
+    name: 'HarnessTask',
+    declaration: 'export interface HarnessTask {\n    readonly id: TaskId;\n    readonly title: string;\n    readonly instruction: string;\n    readonly verify: {\n        readonly argv: readonly string[];\n    };\n    readonly timeoutMs: number;\n    readonly env: Readonly<Record<string, string>>;\n    readonly fixtureDir: string | undefined;\n}',
   },
   {
     name: 'HookBudget',
@@ -8539,6 +8670,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type MatcherValue = string | number | boolean | null | RegExp | readonly (string | number | boolean | null)[];',
   },
   {
+    name: 'MaterializedRevision',
+    declaration: 'export interface MaterializedRevision {\n    readonly revisionId: RevisionId;\n    readonly yaml: string;\n    readonly ops: readonly OverlayRowOp[];\n    readonly summary: string;\n}',
+  },
+  {
     name: 'McpAccountCopy',
     declaration: 'export interface McpAccountCopy<Text extends LocalizedText = LocalizedText> {\n    readonly title: Text;\n    readonly connect: Text;\n    readonly activation: {\n        readonly title: Text;\n        readonly body: Text;\n    };\n    readonly detail: {\n        readonly disconnected: Text;\n        readonly waitingBrowser: Text;\n        readonly authorizing: Text;\n        readonly connecting: Text;\n        readonly connected: Text;\n        readonly rejected: Text;\n        readonly scope: Text;\n    };\n    readonly signOut: {\n        readonly title: Text;\n        readonly body: Text;\n    };\n    readonly notice: {\n        readonly connected: Text;\n        readonly signedOut: Text;\n    };\n}',
   },
@@ -8791,6 +8926,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ModTier = \'prepend\' | \'user\' | \'append\' | \'builtin\' | \'core\';',
   },
   {
+    name: 'NamedBytes',
+    declaration: 'export interface NamedBytes {\n    readonly name: string;\n    readonly bytes: number;\n}',
+  },
+  {
     name: 'NativeFileApplication',
     declaration: 'export interface NativeFileApplication {\n    readonly id: string;\n    readonly name: string;\n    readonly default: boolean;\n    readonly icon: string | null;\n}',
   },
@@ -8901,6 +9040,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'OTelEventScalar',
     declaration: 'export type OTelEventScalar = string | number | boolean;',
+  },
+  {
+    name: 'OverlayRowOp',
+    declaration: 'export type OverlayRowOp = {\n    readonly kind: \'config\';\n    readonly rowId: string;\n    readonly config: Readonly<Record<string, JsonValue>>;\n} | {\n    readonly kind: \'disable\';\n    readonly rowId: string;\n} | {\n    readonly kind: \'enable\';\n    readonly rowId: string;\n} | {\n    readonly kind: \'insert\';\n    readonly entry: {\n        readonly id: string;\n        readonly name: string;\n        readonly config?: Readonly<Record<string, JsonValue>> | undefined;\n    };\n};',
   },
   {
     name: 'OwnerIdentityRequest',
@@ -9363,6 +9506,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface RedactedSecret {\n    path: string[];\n    set: boolean;\n}',
   },
   {
+    name: 'RefusedSession',
+    declaration: 'export interface RefusedSession {\n    readonly sessionId: string;\n    readonly reason: string;\n}',
+  },
+  {
     name: 'Registry',
     declaration: 'export type Registry = string | null;',
   },
@@ -9531,6 +9678,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ResolvedCredential {\n    value: string;\n    source: string;\n}',
   },
   {
+    name: 'ResolvedEntry',
+    declaration: 'export interface ResolvedEntry {\n    readonly id: string;\n    readonly name: string;\n    readonly config: Readonly<Record<string, JsonValue>>;\n    readonly disabled: boolean;\n}',
+  },
+  {
     name: 'ResolvedNormalRetryPolicy',
     declaration: 'export interface ResolvedNormalRetryPolicy extends ResolvedRetryBackoff {\n    readonly mode: \'normal\';\n    readonly maxRetries: number;\n    readonly retryableCodes: readonly string[];\n}',
   },
@@ -9567,6 +9718,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface RestoreWorktreeRequest {\n    path: string;\n    branch: string;\n    baseCommit: string;\n    repositoryRoot: string;\n}',
   },
   {
+    name: 'ResultBytesAggregate',
+    declaration: 'export interface ResultBytesAggregate {\n    readonly count: number;\n    readonly totalBytes: number;\n    readonly spilledCount: number;\n    readonly largest: NamedBytes[];\n}',
+  },
+  {
+    name: 'ResultBytesProfile',
+    declaration: 'export interface ResultBytesProfile {\n    readonly count: number;\n    readonly totalBytes: number;\n    readonly spilledCount: number;\n    readonly largest: NamedBytes[];\n}',
+  },
+  {
     name: 'ResumeAgentOptions',
     declaration: 'export interface ResumeAgentOptions {\n    readonly resumeSessionId: SessionId;\n    readonly agentOptions?: AgentOptions;\n    readonly signal?: AbortSignal;\n    readonly setup?: AgentSetup;\n}',
   },
@@ -9577,6 +9736,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ReviewVerdict',
     declaration: 'export type ReviewVerdict = \'approved\' | \'changes-requested\' | \'commented\' | \'dismissed\';',
+  },
+  {
+    name: 'RevisionId',
+    declaration: 'export type RevisionId = Branded<\'RevisionId\'>;',
   },
   {
     name: 'RpcId',
@@ -9969,6 +10132,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SessionFeedbackSessionNotFound',
     declaration: 'export interface SessionFeedbackSessionNotFound {\n    readonly code: \'session-not-found\';\n    readonly sessionId: SessionId;\n}',
+  },
+  {
+    name: 'SessionFocusProfile',
+    declaration: 'export interface SessionFocusProfile {\n    readonly sessionId: SessionId;\n    readonly createdAt: number;\n    readonly delegationDepth: number;\n    readonly isSubagent: boolean;\n    readonly requests: number;\n    readonly contextBytes: number;\n    readonly share: ShareProfile;\n    readonly supersededRuntimeContext: SizeCount;\n    readonly toolSurface: ToolSurfaceProfile;\n    readonly skillCatalog: SkillCatalogProfile;\n    readonly resultBytes: ResultBytesProfile;\n    readonly toolResultCost: ToolResultCost[];\n    readonly waste: WasteProfile;\n    readonly tokens: TokenProfile;\n    readonly compaction: CompactionProfile;\n    readonly exactness: ExactnessMap;\n}',
   },
   {
     name: 'SessionFollowFrame',
@@ -10519,6 +10686,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ShareCapabilityOffers {\n    readonly capabilities: readonly ShareCapabilityGroup[];\n}',
   },
   {
+    name: 'ShareEntry',
+    declaration: 'export interface ShareEntry {\n    readonly bytes: number;\n    readonly byteShare: number;\n    readonly tokens: number;\n    readonly tokenShare: number;\n}',
+  },
+  {
+    name: 'ShareProfile',
+    declaration: 'export interface ShareProfile {\n    readonly systemPrompt: ShareEntry;\n    readonly runtimeContext: ShareEntry;\n    readonly toolResults: ShareEntry;\n    readonly skillCatalog: ShareEntry;\n    readonly conversation: ShareEntry;\n}',
+  },
+  {
     name: 'ShareSessions',
     declaration: 'export interface ShareSessions {\n    readonly shareId: string;\n    readonly sessionIds: readonly string[];\n}',
   },
@@ -10575,8 +10750,20 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type SignInErrorCode = \'no-response\' | \'network\' | \'protocol\' | \'expired\' | \'storage\';',
   },
   {
+    name: 'SizeCount',
+    declaration: 'export interface SizeCount {\n    readonly count: number;\n    readonly bytes: number;\n}',
+  },
+  {
     name: 'SkillCandidate',
     declaration: 'export interface SkillCandidate extends SkillSummary {\n    readonly rank: number;\n    readonly locator: unknown;\n    readonly metadata?: Readonly<Record<string, unknown>>;\n}',
+  },
+  {
+    name: 'SkillCatalogAggregate',
+    declaration: 'export interface SkillCatalogAggregate {\n    readonly entryCount: number;\n    readonly meanEntryCount: number;\n    readonly descriptionBytes: number;\n}',
+  },
+  {
+    name: 'SkillCatalogProfile',
+    declaration: 'export interface SkillCatalogProfile {\n    readonly entryCount: number;\n    readonly descriptionBytes: number;\n}',
   },
   {
     name: 'SkillCatalogSnapshot',
@@ -10725,6 +10912,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SpillSource',
     declaration: 'export type SpillSource = {\n    kind: \'tool\';\n    toolName: string;\n    callId: ToolCallId;\n    label: string;\n} | {\n    kind: \'session-reference\';\n    sessionId: SessionId;\n    label: string;\n};',
+  },
+  {
+    name: 'SplitRequest',
+    declaration: 'export interface SplitRequest {\n    readonly suite: HarnessSuite;\n    readonly heldOutRatio: number;\n    readonly salt: string;\n}',
   },
   {
     name: 'SshStreamEndpoint',
@@ -10927,6 +11118,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SubprocessTerminalSpawnSpec {\n    argv: readonly string[];\n    cwd: string;\n    env?: Record<string, string> | undefined;\n    rows: number;\n    cols: number;\n    terminalType: string;\n    shellActivity?: boolean | undefined;\n    graceMs: number;\n    signal?: AbortSignal | undefined;\n}',
   },
   {
+    name: 'SuiteId',
+    declaration: 'export type SuiteId = Branded<\'SuiteId\'>;',
+  },
+  {
+    name: 'SuiteSplit',
+    declaration: 'export interface SuiteSplit {\n    readonly suiteId: SuiteId;\n    readonly evolve: readonly TaskId[];\n    readonly heldOut: readonly TaskId[];\n}',
+  },
+  {
     name: 'SurfaceEvent',
     declaration: 'export type SurfaceEvent = SessionEvent<SurfaceEventType>;',
   },
@@ -10993,6 +11192,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'TableValueOf',
     declaration: 'export type TableValueOf<S extends DomainSpec, N extends keyof S[\'tables\']> = S[\'tables\'][N] extends DomainTableSpec<string, infer V> ? V : never;',
+  },
+  {
+    name: 'TaskId',
+    declaration: 'export type TaskId = Branded<\'TaskId\'>;',
   },
   {
     name: 'TeamTaskAction',
@@ -11159,6 +11362,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type TokenMeasurementBaseline = {\n    readonly kind: \'none\';\n    readonly tokens: 0;\n} | {\n    readonly kind: \'estimated\';\n    readonly tokens: number;\n} | {\n    readonly kind: \'usage\';\n    readonly tokens: number;\n    readonly usage: Readonly<TokenUsage>;\n};',
   },
   {
+    name: 'TokenProfile',
+    declaration: 'export interface TokenProfile {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly cacheReadTokens: number;\n    readonly cacheWriteTokens: number;\n    readonly totalTokens: number;\n    readonly cacheReadShare: number;\n}',
+  },
+  {
     name: 'TokenSurfaceNode',
     declaration: 'export interface TokenSurfaceNode {\n    readonly seq: SessionSeq;\n    readonly tokens: number;\n    readonly heuristicTokens: number;\n}',
   },
@@ -11299,6 +11506,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ToolResult {\n    content: ContentBlock[];\n    isError: boolean;\n    meta?: JsonValue;\n}',
   },
   {
+    name: 'ToolResultCost',
+    declaration: 'export interface ToolResultCost {\n    readonly name: string;\n    readonly calls: number;\n    readonly resultBytes: number;\n    readonly errors: number;\n    readonly resultCount: number;\n}',
+  },
+  {
     name: 'ToolResultMessage',
     declaration: 'export interface ToolResultMessage extends MessageBase {\n    readonly role: \'tool\';\n    readonly source: ToolMessageSource;\n    readonly toolCallId: ToolCallId;\n    readonly isError?: boolean;\n}',
   },
@@ -11321,6 +11532,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ToolsService',
     declaration: 'export class ToolsService extends Service {\n    static inject;\n    static Config;\n    constructor(ctx: Context);\n    register(definition: ToolDefinition, options: ToolRegistrationOptions = {}): () => void;\n    restrict(filter: ToolRestriction): () => void;\n    get(name: string, scope?: ScopeKey, toolSet?: ResolvedToolSet): ToolDefinition | undefined;\n    executable(name: string, scope?: ScopeKey, toolSet?: ResolvedToolSet): ToolDefinition | undefined;\n    async resolve(context: ToolActivationContext): Promise<ResolvedToolSet>;\n    definitions(scope?: ScopeKey, toolSet?: ResolvedToolSet): readonly ToolDefinition[];\n    schemas(scope?: ScopeKey, toolSet?: ResolvedToolSet): ToolSchema[];\n    setExecutor(executor: ToolExecutor): () => void;\n    async execute(input: ToolBatchInput): Promise<ToolBatchResult>;\n    guard(guard: ToolGuard): () => void;\n    checkGuards(exec: ToolExecution): ToolGuardDenial | undefined;\n}',
+  },
+  {
+    name: 'ToolSurfaceAggregate',
+    declaration: 'export interface ToolSurfaceAggregate {\n    readonly advertisedCount: number;\n    readonly meanAdvertisedCount: number;\n    readonly deferredCount: number;\n    readonly schemaBytes: number;\n    readonly neverCalledCount: number;\n}',
+  },
+  {
+    name: 'ToolSurfaceProfile',
+    declaration: 'export interface ToolSurfaceProfile {\n    readonly advertisedCount: number;\n    readonly deferredCount: number;\n    readonly schemaBytes: number;\n    readonly neverCalledCount: number;\n    readonly neverCalledNames: string[];\n}',
   },
   {
     name: 'ToolUpdate',
@@ -11349,6 +11568,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'TranslationSpec',
     declaration: 'export type TranslationSpec = AnonymousTranslationSpec | PaidTranslationSpec;',
+  },
+  {
+    name: 'TrialId',
+    declaration: 'export type TrialId = Branded<\'TrialId\'>;',
+  },
+  {
+    name: 'TrialRequest',
+    declaration: 'export interface TrialRequest {\n    readonly suite: HarnessSuite;\n    readonly split: SuiteSplit;\n    readonly which: \'evolve\' | \'heldOut\';\n    readonly taskIds?: readonly TaskId[];\n    readonly revision: MaterializedRevision;\n    readonly profile: string;\n    readonly rolloutsPerTask?: number;\n    readonly session: Session;\n    readonly signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'TrialResult',
+    declaration: 'export interface TrialResult {\n    readonly id: TrialId;\n    readonly revisionId: RevisionId;\n    readonly suiteId: SuiteId;\n    readonly which: \'evolve\' | \'heldOut\';\n    readonly tasks: readonly TrialTaskResult[];\n    readonly score: number;\n    readonly totalUsage: TrialUsage;\n    readonly durationMs: number;\n    readonly startedAt: number;\n    readonly completedAt: number;\n}',
+  },
+  {
+    name: 'TrialTaskResult',
+    declaration: 'export interface TrialTaskResult {\n    readonly taskId: TaskId;\n    readonly passed: boolean;\n    readonly exitCode: number | null;\n    readonly verifierExitCode: number | null;\n    readonly evidence: string;\n    readonly usage: TrialUsage;\n    readonly durationMs: number;\n    readonly sessionId?: string | undefined;\n    readonly rollouts: number;\n    readonly passRate: number;\n}',
+  },
+  {
+    name: 'TrialUsage',
+    declaration: 'export interface TrialUsage {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly totalTokens: number;\n}',
   },
   {
     name: 'TurnBoundaryProjection',
@@ -11585,6 +11824,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ViewerPluginPolicy',
     declaration: 'export interface ViewerPluginPolicy {\n    readonly plugin: string;\n    readonly mode: \'all\' | \'none\' | \'selected\';\n    readonly endpoints?: readonly string[];\n}',
+  },
+  {
+    name: 'WasteProfile',
+    declaration: 'export interface WasteProfile {\n    readonly repeatedCalls: number;\n    readonly repeatedCallGroups: number;\n    readonly repeatedReads: number;\n    readonly emptySteps: number;\n}',
   },
   {
     name: 'WebAdmission',

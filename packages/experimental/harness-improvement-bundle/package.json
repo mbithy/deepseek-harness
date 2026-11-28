@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-harness-improvement-bundle",
   "description": "Measured harness trials: run a candidate composition against a task suite and store the verified score with its token cost",
-  "version": "0.2.2-rc.5",
+  "version": "0.2.3-alpha.2",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

@@ -1,7 +1,8 @@
 /**
- * Real Loader composition: a test-only `cordis.yml` mounts persistence, the
- * tool registry, the report service, and the report tool; the model-facing
- * result and the read-only guarantee are asserted through the shipped paths.
+ * Real Loader composition: a test-only `cordis.yml` mounts session projections,
+ * persistence, the tool registry, the report service, and the report tool; the
+ * model-facing result and the read-only guarantee are asserted through the
+ * shipped paths.
  */
 
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
@@ -21,6 +22,7 @@ import {
 import { SESSION_FORMAT_VERSION, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
@@ -93,6 +95,7 @@ async function load(): Promise<Context> {
   root = await realpath(await mkdtemp(join(tmpdir(), 'dsh-context-report-loader-')))
   const configPath = join(root, 'cordis.yml')
   await writeFile(configPath, [
+    "- name: 'cordis:@deepseek-ai/dsh-session-projection'",
     "- name: 'cordis:@deepseek-ai/dsh-system-prompt'",
     "- name: 'cordis:@deepseek-ai/dsh-tools'",
     "- name: 'cordis:@deepseek-ai/dsh-tool-executor-native'",
@@ -104,6 +107,7 @@ async function load(): Promise<Context> {
     '',
   ].join('\n'))
   const modules = new Map<string, unknown>([
+    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
     ['@deepseek-ai/dsh-system-prompt', SystemPrompt],
     ['@deepseek-ai/dsh-tools', ToolRuntime],
     ['@deepseek-ai/dsh-tool-executor-native', NativeToolExecutor],

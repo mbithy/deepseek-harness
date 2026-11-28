@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-harness-trial",
   "description": "Materialises a candidate composition overlay, runs it against a harness task suite in isolated child processes, and decides each task in the world",
-  "version": "0.2.2-rc.5",
+  "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },

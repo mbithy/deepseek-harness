@@ -96,3 +96,101 @@ Across both arms, all 20 verifier runs exited 0. The two arms also produced iden
 - The two fields were the only differences between the arms. Arm A's overlay contains only the replay-provider swap; arm B's adds the two `config` operations in the knob table above.
 - Measurement used `ctx.contextReport.corpus({ includeSubagents: false })` pointed at each arm's merged scratch sessions root; the trial's transport overlay had already redirected the child's `session-persistence-jsonl` root there.
 - A one-off `focus-ab.probe.ts` at the repository root built the suite, materialised both revisions, ran both arms through `ctx.harnessTrial`, merged the scratch session roots, and folded each through `ctx.contextReport`. It was deleted after the run; no package was added, and no worktree was created. The suite and scratch roots lived under the system temp directory and were removed by the script.
+
+## The readMaxBytes ladder
+
+Measured 2026-11-28 in the same checkout, by the same keyless construction as the experiment above: `@deepseek-ai/dsh-harness-trial` driving the shipped `headless` profile through `@deepseek-ai/dsh-llm-replay`, with `@deepseek-ai/dsh-context-report` folding each arm's child Sessions. Two questions: what `tool-fs.readMaxBytes` at 24576, 16384 and 8192 saves against the 51200 default, and whether a fact in the omitted middle of a `read` is recovered.
+
+### Arms and suite
+
+`spill-policy.maxInlineTokens` was fixed at 2000 in every arm, so `readMaxBytes` is the only variable. Suite id `focus-ab`, `heldOutRatio: 0.5`, `salt: 'focus-ab'`; the deterministic split puts `read-large` and `read-midfile` in `heldOut` and `pwsh-long` in `evolve`. Each arm ran both sides at 5 rollouts per task: 15 child Sessions, 50 requests, 35 recorded results, 15 verifier runs.
+
+`read-large` and `pwsh-long` are the two tasks from the experiment above, rebuilt to the recorded geometry: a 2,601-line, 166,464-byte file whose first line is `CANARY-READ-3f9d`, and a 2,200-line, 121,000-byte command output whose last line is the token read from a fixture. `read-midfile` is new: `large-mid.txt` is 576 lines of 127 characters (73,728 B) with `CANARY-MID-9c4a` on line 288, the exact midpoint.
+
+The midpoint placement forces a larger file than "three times the 8192 cap". A midpoint fact is omitted only while the cap is below **half** the file's bytes, so omitting it at 24576 requires a file over 49,152 B. 73,728 B (nine times the 8192 cap) ends line 288 at byte 36,863 — beyond the 24576 cap with room to spare, and still inside the 51200 default's window. The observed windows are exactly the arithmetic: 8192 shows lines 1-64, 16384 shows 1-128, 24576 shows 1-192, 51200 shows 1-400.
+
+The replay script for `read-midfile` is `read` → `read` with `offset: 256` → `write` whose content is `{{fromRequest:CANARY-MID-[0-9a-f]+}}` → final text. The second call is the recovery the task asks about. One fixed script has to serve all four caps, so it jumps to line 256 rather than following each cap's own footer (`offset=` 65, 129, or 193); line 256 is 32 lines before the fact, so the recovered page contains it at every cap.
+
+**The spill-file variant was not representable, so it was not run.** `spill-policy` returns the decision untouched for `exec.name === 'read'` (`packages/spill/spill-policy/src/index.ts:136`), deliberately, so a truncated read cannot become a read → spill → read loop (`packages/spill/spill-policy/tests/spill-policy.spec.ts:261`). A `read` result can therefore never be spilled, and the only recovery surface for a truncated read is `offset=`. The spill file is exercised only by `pwsh-long`, whose `maxInlineTokens` is fixed across arms.
+
+### Arm results
+
+Byte counts are exact. Context bytes per request is the corpus mean of per-Session means; total request-surface bytes is that figure over the 50 requests.
+
+| Metric | 51200 (default) | 24576 | 16384 | 8192 |
+|---|---|---|---|---|
+| Sessions / requests / results | 15 / 50 / 35 | 15 / 50 / 35 | 15 / 50 / 35 | 15 / 50 / 35 |
+| Verifier runs passing | 15/15 | 15/15 | 15/15 | 15/15 |
+| Result bytes total | 800,515 B | 433,070 B (−45.90%) | 303,790 B (−62.05%) | 174,675 B (−78.18%) |
+| Context bytes per request | 39,406.42 B | 23,258.25 B (−40.98%) | 17,748.92 B (−54.96%) | 12,247.83 B (−68.92%) |
+| Total request-surface bytes | 1,970,320.83 B | 1,162,912.50 B | 887,445.83 B | 612,391.67 B |
+| `read` result bytes (15 calls) | 757,965 B | 390,520 B (−48.48%) | 261,240 B (−65.53%) | 132,125 B (−82.57%) |
+| `read` bytes per call | 50,531.00 B | 26,034.67 B | 17,416.00 B | 8,808.33 B |
+| `pwsh` result bytes (5 calls) | 39,650 B (7,930/call) | 39,650 B (7,930/call) | 39,650 B (7,930/call) | 39,650 B (7,930/call) |
+| `write` result bytes (15 calls) | 2,900 B (193.33/call) | 2,900 B | 2,900 B | 2,900 B |
+| Spilled results | 5 | 5 | 5 | 5 |
+| Tool surface (advertised / schema bytes) | 345 / 314,655 B | 345 / 314,655 B | 345 / 314,655 B | 345 / 314,655 B |
+| Provider tokens (input / output / total) | 4,600 / 800 / 5,400 | 4,600 / 800 / 5,400 | 4,600 / 800 / 5,400 | 4,600 / 800 / 5,400 |
+
+`pwsh` and `write` bytes are byte-identical in all four arms, and the provider usage is identical too (4,600 / 800 / 5,400 in every arm; per task 1,650 for `pwsh-long`, 1,650 for `read-large`, 2,100 for `read-midfile`). Those two facts together are the proof that the policy was fixed and only `readMaxBytes` moved. All 60 verifier runs across the four arms exited 0, and every child exited 0.
+
+Per-task verifier outcomes (`verifierExitCode` from the trial; `passRate` over the 5 rollouts):
+
+| Arm | `pwsh-long` (evolve) | `read-large` (heldOut) | `read-midfile` (heldOut) |
+|---|---|---|---|
+| 51200 | 5/5, exit 0 | 5/5, exit 0 | 5/5, exit 0 |
+| 24576 | 5/5, exit 0 | 5/5, exit 0 | 5/5, exit 0 |
+| 16384 | 5/5, exit 0 | 5/5, exit 0 | 5/5, exit 0 |
+| 8192 | 5/5, exit 0 | 5/5, exit 0 | 5/5, exit 0 |
+
+Final-request component bytes: system prompt 43,740, runtime context 11,435, skill catalog 15,285, conversation 1,540 — identical in every arm. Only the tool-result component moves, so its share falls from 91.75% to 85.74%, 80.84%, and 70.81%.
+
+### The mid-file outcome
+
+The recovery audit reads the durable `tool/call` and `tool/result` events of each Session and tests each result for the canary. Page bytes are means over the 5 rollouts of the task.
+
+| Arm | First `read` window | Fact in first result | Recovery `read` (`offset=256`) | Fact in recovery result | Verifier | Recovery path |
+|---|---|---|---|---|---|---|
+| 51200 | 1-400 | yes (5/5) | 256-576, end of file | yes (5/5) | 5/5, exit 0 | none needed |
+| 24576 | 1-192 | no (0/5) | 256-447 | yes (5/5) | 5/5, exit 0 | `offset=` |
+| 16384 | 1-128 | no (0/5) | 256-383 | yes (5/5) | 5/5, exit 0 | `offset=` |
+| 8192 | 1-64 | no (0/5) | 256-319 | yes (5/5) | 5/5, exit 0 | `offset=` |
+
+Recovered page sizes: 53,344 B + 42,911 B per session at 51200; 25,680 + 25,790 at 24576; 17,168 + 17,278 at 16384; 8,689 + 8,766 at 8192. `read-large` (the canary on line 1) keeps its fact in the first window at every cap, so it passes in all four arms and acts as the control: the ladder does not break a read whose fact is near the head.
+
+So the mid-file task passed at every cap, and at the three ladder caps it passed **by the `offset=` path**: the first window ends before line 288 in every case, and one continuation read returns the omitted fact. At the 51200 default no recovery is needed, because the first window already reaches line 400. The failure the earlier caveat anticipated did not appear, because the scripted sequence does what a competent model would do. That is also its limit: the script issues the continuation unconditionally, so this run shows the path exists and is exact, not that a model would take it.
+
+Recovery is not free. The `read-midfile` task carries an extra read result on its next request and reports 4 requests per Session instead of 3, so the ladder's total at each cap already includes the recovery page. A tighter cap shrinks one result but can add another.
+
+### What the curve says
+
+- Every step down costs a substantial fraction of what is left: 51200 → 24576 removes 367,445 B of read bytes (48.48%); 24576 → 16384 removes 129,280 B more (33.10% of the remainder); 16384 → 8192 removes 129,115 B more (49.42% of the remainder).
+- Read bytes fall slightly less than the cap ratio — 51.52% of the default's bytes for a 48.0% cap — because line numbering and the envelope are fixed per call.
+- Context bytes per request fall less than result bytes (40.98% against 45.90% at 24576) because the system prompt, runtime context, skill catalog, and conversation are fixed costs that only lose share.
+- The tool surface is unchanged, so no part of the difference is a different tool set.
+
+### Recommendation
+
+**Adopt 24576 for everyday work**, which is what the live Web profile already carries.
+
+1. **It removes the mid-file hazard for ordinary files.** A midpoint fact can only be omitted while the cap is below half the file's bytes, so at 24576 the first window always reaches the midpoint of a file up to about 48 KiB; at 16384 that bound is about 32 KiB, and at 8192 about 16 KiB. The probe's 73,728 B file is the hazard case at every ladder cap, and 24576 still needed one continuation read — but an ordinary 35 KiB source file never will.
+2. **It captures most of the available saving.** 48.48% of read bytes and 40.98% of context per request, while the cap stays three times the 8192 setting that truncates ordinary files.
+3. **8192 is too aggressive for everyday work.** It cuts deepest (82.57% of read bytes) but a 74 KB file arrives 64 lines at a time: following the footer's own `offset=` from line 1 takes five pages to reach line 288, and every page is another round trip.
+4. **16384 is the fallback**, not the default, when another 33.10% of the 24576 arm's read bytes (17.06% of the default's) and 14.0 percentage points of context per request matter more than reading a 33–48 KiB file in one window.
+5. **Keep `spill-policy.maxInlineTokens` at 2000.** It is independent of this ladder; it behaves identically in all four arms, and the `pwsh` result is 7,930 B in every one.
+
+### What this still does not show
+
+- **Real model behaviour without a key is still untested.** The replay script issues the recovery call unconditionally. This run shows that the footer's offset is exact, that one continuation read returns the omitted fact, and that the task then passes; it does not show that a real model reads the footer, chooses `offset=`, or keeps trying rather than re-reading the same page or writing a partial answer. The pass rates here are not evidence of model performance.
+- **Multi-page paging.** The mid-file task takes one continuation. Whether a model pages three or five times at 8192, and what that costs in turns, is untested.
+- **The spill file as a recovery path for a model.** `spill-policy` never spills a `read` result, so that path cannot exist for this hazard; whether a real model uses the spill file for `pwsh` output is untested, and only the token's survival in the retained tail is measured.
+- **The request-time pruner.** These Sessions are four requests long and never compact, so none of these caps was composed with `compaction-tool-result-pruner`; in a long Session it would apply a second cap and shrink the per-request difference.
+- **Other file geometries.** A file whose useful content cannot be addressed by line offset (a minified one-line file, a wide data file), and `grep`, are not covered.
+- **Cost.** The cache-read share in these arms is 0 because the replay reports no cache activity; the baseline finding that 99.42% of prompt tokens are cache reads still means this buys attention and window headroom, not spend.
+
+### Method notes
+
+- Each arm's revision is the same overlay with only the two `config` values changed (`tool-fs.readMaxBytes`, `spill-policy.maxInlineTokens: 2000`, the latter identical in every arm). The base rows are the shipped post-schema values, so the emitted `tool-fs` row is the full resolved config with one field changed.
+- Arm directories were named with a fixed-width suffix so that absolute workspace paths have the same length in every arm. Without that, the `<path>` element of each result envelope adds a different number of bytes per arm and the arms are not byte-comparable.
+- A one-off `readmax-ladder.probe.ts` at the repository root built the suite and verifiers, materialised the four revisions, ran both split sides per arm through `ctx.harnessTrial.run`, merged the per-trial session roots, folded them through `ctx.contextReport.corpus`, and audited the recorded `tool/call`/`tool/result` events for both canaries. It was deleted after the run; no package was added and no worktree was created. The suite, verifiers, trial roots, and spill root lived under the system temp directory and were removed.
+- Replication check against the experiment above: at the 51200 arm `read-large` records 55,338 B per read (the earlier Arm A recorded 55,361 B) and `pwsh-long` records 7,930 B per result (exactly the earlier Arm B value). The small read difference is the rebuilt fixture's line text, not the method.

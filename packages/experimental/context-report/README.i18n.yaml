@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/context-report/README.md
+/:
+  en: 26d2b34199b2702d
+  zh: 391b0525e0eb66cd
+/deepseek-ai-dsh-context-report:
+  en: 42214d9805da20c5
+  zh: bb61dfeded9996f1
+/deepseek-ai-dsh-context-report/summary:
+  en: 8d6ebff00c59f15a
+  zh: 0b54eeabe1ed4fe5
+/deepseek-ai-dsh-context-report/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-context-report/use-this-package:
+  en: 5ef1219263512308
+  zh: 872ce00749e783f9
+/deepseek-ai-dsh-context-report/use-this-package/service-api:
+  en: 7b18c063af2bc852
+  zh: 092ced9e5454c7ab
+/deepseek-ai-dsh-context-report/use-this-package/error-handling:
+  en: 019c77959185b77b
+  zh: ea0d10bc40b9a2e8
+/deepseek-ai-dsh-context-report/understand-the-implementation:
+  en: 5e3e9489a7ce4d68
+  zh: 2561fb9fd592377b
+/deepseek-ai-dsh-context-report/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-schema:
+  en: db217d4f51a7cd3b
+  zh: 0d9a2ae3c020d489
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-schema/what-the-model-sees:
+  en: e7a5cd0426f03094
+  zh: 68f510aa7da95971
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-schema/token-effect:
+  en: 6f60be3d232776f7
+  zh: ac09e4820c8b976c
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-schema/kv-cache-effect:
+  en: bbb678b215029bbd
+  zh: 6125abbe45c41236
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-result:
+  en: b5646c1cf63f8908
+  zh: abbfa0553641dcd5
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-result/what-the-model-sees:
+  en: eb2c8eaa13ee7a3f
+  zh: 85fd2231c0baee24
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-result/token-effect:
+  en: 31d7d9c694addb5e
+  zh: 1598eda988507042
+/deepseek-ai-dsh-context-report/model-experience/context-report-tool-result/kv-cache-effect:
+  en: 00655dbcd9ad2846
+  zh: 63e1ab5bc9fcd7ad
+/deepseek-ai-dsh-context-report/known-limitations-and-deferred-work:
+  en: 6d99b7cbef6b1b79
+  zh: acac852e0bb1f326
+/deepseek-ai-dsh-context-report/known-limitations-and-deferred-work/dev-note:
+  en: dde970b4d9adc649
+  zh: cba2c76956d65a7c

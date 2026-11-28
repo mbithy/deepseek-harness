@@ -72,6 +72,8 @@ import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
 import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
 import * as ToolSessionList from '@deepseek-ai/dsh-tool-session-list'
 import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
+import * as ContextReportTools from '@deepseek-ai/dsh-context-report/tools'
+import type ContextReportService from '@deepseek-ai/dsh-context-report'
 import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
 import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
 import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
@@ -608,6 +610,20 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is opt-in; compositions that need enforced deadlines or bounded inline output also mount the generic timeout or spill policies.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-context-report',
+    dir: 'context-report',
+    source: 'packages/experimental/context-report/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.contextReport', 'ctx.sessionPersistence (mounted behind the report service)'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      // Schema harvest never lists or reads stored Sessions.
+      ctx.provide('contextReport', {} as ContextReportService)
+      await ctx.plugin(ContextReportTools)
+    },
+    note:
+      'context_report returns the corpus aggregate as JSON. The analysis is read-only: it appends no session event and declares no storage domain, so it needs no persistence-format acknowledgement, migration, or snapshot transcript.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-subagent-oar',

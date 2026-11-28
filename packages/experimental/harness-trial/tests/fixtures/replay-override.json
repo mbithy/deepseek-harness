@@ -1,0 +1,29 @@
+[
+  {
+    "kind": "chunks",
+    "chunks": [
+      { "type": "block-start", "index": 0, "blockType": "tool-call" },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "call-1",
+          "name": "write",
+          "arguments": "{\"file_path\":\"answer.txt\",\"content\":\"hello from replay\\n\"}"
+        }
+      },
+      { "type": "usage", "usage": { "inputTokens": 100, "outputTokens": 20, "totalTokens": 120 } },
+      { "type": "finish", "reason": { "kind": "tool-calls" } }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      { "type": "block-start", "index": 0, "blockType": "text" },
+      { "type": "block-end", "index": 0, "block": { "type": "text", "text": "Wrote answer.txt." } },
+      { "type": "usage", "usage": { "inputTokens": 80, "outputTokens": 10, "totalTokens": 90 } },
+      { "type": "finish", "reason": { "kind": "stop" } }
+    ]
+  }
+]

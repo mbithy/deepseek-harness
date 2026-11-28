@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for harness-improvement.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/harness-improvement.md
+/harness-improvement:
+  en: 608db3909a5d8676
+  zh: 362207fd923a99cb
+/harness-improvement/candidate-overlays-and-revisions:
+  en: 27fa138c2d9db3d7
+  zh: 1e528e35f133236d
+/harness-improvement/frozen-rows:
+  en: 509c6d473a8953eb
+  zh: b3b6c4da513eaace
+/harness-improvement/transport-ordering:
+  en: e1282f4b856441ce
+  zh: 356479c171c98fbf
+/harness-improvement/execution-and-verification:
+  en: 99ce31ba374a37ee
+  zh: ccdf5bfa3a29f7ab
+/harness-improvement/results-and-cost:
+  en: 3d0f97389c3b4a0d
+  zh: fa578dffc0dbeaa0
+/harness-improvement/types:
+  en: d3501a7dcfa1381a
+  zh: 1f48e49e293ba7f0

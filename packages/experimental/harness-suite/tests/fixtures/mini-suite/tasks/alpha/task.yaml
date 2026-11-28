@@ -1,0 +1,6 @@
+version: 1
+title: Write the alpha report
+verify:
+  argv: ["node", "verify.mjs"]
+env:
+  TASK_MODE: strict

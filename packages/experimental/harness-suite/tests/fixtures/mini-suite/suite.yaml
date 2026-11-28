@@ -1,0 +1,4 @@
+version: 1
+id: mini
+description: Two containerless report tasks
+defaultTimeoutMs: 1000

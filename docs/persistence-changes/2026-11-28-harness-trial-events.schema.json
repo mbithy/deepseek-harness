@@ -1,0 +1,31 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:harness-trial/completed","kind":"event","event":"harness-trial/completed","surface":false,"digest":"021ae8b8fb63e4fab08ca51f48772fc8dcee91ec2338542a48f16f693332bb33"},
+    {"key":"event:harness-trial/started","kind":"event","event":"harness-trial/started","surface":false,"digest":"f741e7dbe6794ef7d40f8dafbc43961972167c04021f9b059f0061eca67ddb60"},
+    {"key":"event:harness-trial/task","kind":"event","event":"harness-trial/task","surface":false,"digest":"7c99c0a4f2f3baab39a4ef9112137f8c9c24a6a5a30e7f61840e2b005b71634b"}
+  ],
+  "types": [],
+  "nodes": {
+    "021ae8b8fb63e4fa": {"kind":"object","properties":[{"name":"data","type":"3826017f0aa6ba51","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"6f1ad3759af6211a","optional":false}],"indices":[]},
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "3826017f0aa6ba51": {"kind":"object","properties":[{"name":"durationMs","type":"0657d3ca5ac4e7bf","optional":false},{"name":"score","type":"0657d3ca5ac4e7bf","optional":false},{"name":"totalUsage","type":"79de0f4aacab1b0d","optional":false},{"name":"trialId","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "3bd652ebfa8726b3": {"kind":"union","types":["0657d3ca5ac4e7bf","938f7c7357bc403e"]},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "6f1ad3759af6211a": {"kind":"literal","value":"harness-trial/completed"},
+    "759306b02fc567a9": {"kind":"object","properties":[{"name":"durationMs","type":"0657d3ca5ac4e7bf","optional":false},{"name":"exitCode","type":"3bd652ebfa8726b3","optional":false},{"name":"passed","type":"aa93010d0e521ad7","optional":false},{"name":"taskId","type":"4cd48f3e5108bd6e","optional":false},{"name":"trialId","type":"4cd48f3e5108bd6e","optional":false},{"name":"usage","type":"79de0f4aacab1b0d","optional":false},{"name":"verifierExitCode","type":"3bd652ebfa8726b3","optional":false}],"indices":[]},
+    "79de0f4aacab1b0d": {"kind":"object","properties":[{"name":"inputTokens","type":"0657d3ca5ac4e7bf","optional":false},{"name":"outputTokens","type":"0657d3ca5ac4e7bf","optional":false},{"name":"totalTokens","type":"0657d3ca5ac4e7bf","optional":false}],"indices":[]},
+    "7c99c0a4f2f3baab": {"kind":"object","properties":[{"name":"data","type":"759306b02fc567a9","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"c5464be408002e2b","optional":false}],"indices":[]},
+    "7f62b7ae11882dcb": {"kind":"literal","value":"heldOut"},
+    "938f7c7357bc403e": {"kind":"primitive","type":"null"},
+    "93c33d9687613293": {"kind":"array","element":"4cd48f3e5108bd6e"},
+    "9e7510d8a729ef98": {"kind":"object","properties":[{"name":"revisionId","type":"4cd48f3e5108bd6e","optional":false},{"name":"suiteId","type":"4cd48f3e5108bd6e","optional":false},{"name":"taskIds","type":"93c33d9687613293","optional":false},{"name":"trialId","type":"4cd48f3e5108bd6e","optional":false},{"name":"which","type":"c6f999a0f9a82528","optional":false}],"indices":[]},
+    "aa93010d0e521ad7": {"kind":"primitive","type":"boolean"},
+    "c5464be408002e2b": {"kind":"literal","value":"harness-trial/task"},
+    "c6f999a0f9a82528": {"kind":"union","types":["7f62b7ae11882dcb","eb349993f7a73a01"]},
+    "cdc7a3d964b31c0d": {"kind":"literal","value":"harness-trial/started"},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
+    "eb349993f7a73a01": {"kind":"literal","value":"evolve"},
+    "f741e7dbe6794ef7": {"kind":"object","properties":[{"name":"data","type":"9e7510d8a729ef98","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"cdc7a3d964b31c0d","optional":false}],"indices":[]}
+  }
+}

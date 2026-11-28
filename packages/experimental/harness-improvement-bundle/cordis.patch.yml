@@ -1,0 +1,15 @@
+# Optional measured-harness-trials composition. Every row is inserted into one
+# group so a later plan can extend this same bundle instead of shipping a second
+# one that would collide on these row ids.
+
+- insert:
+    - id: optional-harness-improvement
+      name: cordis:group
+      group: true
+      config:
+        - id: harness-suite
+          name: '@deepseek-ai/dsh-harness-suite'
+        - id: harness-trial
+          name: '@deepseek-ai/dsh-harness-trial'
+        - id: harness-trial-tools
+          name: '@deepseek-ai/dsh-harness-trial/tools'

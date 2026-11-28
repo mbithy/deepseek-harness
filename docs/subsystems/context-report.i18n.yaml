@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for context-report.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/context-report.md
+/context-report:
+  en: 639a8c834e332c40
+  zh: 18cf46617cc5ff35
+/context-report/use-this-package:
+  en: c5f94d9bfd13c51b
+  zh: 4022f3db1f572edd
+/context-report/measurement-labels:
+  en: 3c6f10aed3fab44b
+  zh: 811bb3c1465ed511
+/context-report/reading-path:
+  en: a2d24dc30603e74b
+  zh: 11eca2875c8c0f25
+/context-report/related-documentation:
+  en: 8dac3b446bc6cbb4
+  zh: 02ba4907d4ea96f1

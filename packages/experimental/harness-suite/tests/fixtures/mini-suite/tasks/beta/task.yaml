@@ -1,0 +1,5 @@
+version: 1
+title: Write the beta report
+verify:
+  argv: ["node", "verify.mjs"]
+timeoutMs: 2500

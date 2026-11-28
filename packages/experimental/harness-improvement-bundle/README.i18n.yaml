@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/harness-improvement-bundle/README.md
+/:
+  en: 867040970c5660c0
+  zh: 373fce8de844119c
+/deepseek-ai-dsh-harness-improvement-bundle:
+  en: 9c46371b65481da3
+  zh: 2c5811265ee3cbd2
+/deepseek-ai-dsh-harness-improvement-bundle/summary:
+  en: 2596f777a8374858
+  zh: 605c0e6fafeaf94c
+/deepseek-ai-dsh-harness-improvement-bundle/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: f70d97cc82f12749
+/deepseek-ai-dsh-harness-improvement-bundle/use-this-package:
+  en: 0689f08548037884
+  zh: d8ef0a25c4ddf3b8
+/deepseek-ai-dsh-harness-improvement-bundle/understand-the-implementation:
+  en: 6b906700842be7c4
+  zh: 68033e3cd2721ac6
+/deepseek-ai-dsh-harness-improvement-bundle/further-exploration:
+  en: 1cba097feab77a08
+  zh: a77009878c002c2e
+/deepseek-ai-dsh-harness-improvement-bundle/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-harness-improvement-bundle/model-experience/the-harness-trial-tool:
+  en: 22bc1c556a3cc64c
+  zh: 7e6ec4d65f85645e
+/deepseek-ai-dsh-harness-improvement-bundle/model-experience/the-harness-trial-tool/what-the-model-sees:
+  en: 85cf6cc709a4b4da
+  zh: 73004a6869a15ccb
+/deepseek-ai-dsh-harness-improvement-bundle/model-experience/the-harness-trial-tool/token-effect:
+  en: 4015226959c45e76
+  zh: 069560ca56baf154
+/deepseek-ai-dsh-harness-improvement-bundle/model-experience/the-harness-trial-tool/kv-cache-effect:
+  en: 421ea7cf846da487
+  zh: 5cddad843828834f
+/deepseek-ai-dsh-harness-improvement-bundle/known-limitations-and-deferred-work:
+  en: 97cd88ffa80a10e3
+  zh: 11649f9bf8afc83c
+/deepseek-ai-dsh-harness-improvement-bundle/known-limitations-and-deferred-work/dev-note:
+  en: e2e5b856a1b160c1
+  zh: c95388604c087556

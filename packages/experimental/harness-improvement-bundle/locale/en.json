@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Harness improvement",
+    "description": "Measures a candidate harness composition against a task suite in separate child processes, decides every task in the world, and records the verified score with its token cost."
+  }
+}

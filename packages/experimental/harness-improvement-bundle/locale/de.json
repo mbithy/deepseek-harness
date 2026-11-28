@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Harness-Verbesserung",
+    "description": "Misst eine Kandidaten-Harness-Komposition gegen eine Aufgabensuite in getrennten Kindprozessen, entscheidet jede Aufgabe in der Welt und zeichnet die verifizierte Punktzahl mit ihren Tokenkosten auf."
+  }
+}

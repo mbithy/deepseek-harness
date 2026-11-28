@@ -1,0 +1,13 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="7" width="24" height="22" rx="4" fill="url(#harness-improvement-card)" fill-opacity="0.85" />
+  <path d="M11 22.5L15.5 17L19.5 20L25 12.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M11 26H25" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.75" />
+  <circle cx="15.5" cy="17" r="1.4" fill="#FFFFFF" />
+  <circle cx="19.5" cy="20" r="1.4" fill="#FFFFFF" />
+  <defs>
+    <linearGradient id="harness-improvement-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B9FF" />
+      <stop offset="1" stop-color="#324DE2" />
+    </linearGradient>
+  </defs>
+</svg>

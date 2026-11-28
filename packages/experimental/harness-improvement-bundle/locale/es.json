@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mejora del harness",
+    "description": "Mide una composición de harness candidata contra una suite de tareas en procesos hijos separados, decide cada tarea en el mundo y registra la puntuación verificada con su coste de tokens."
+  }
+}

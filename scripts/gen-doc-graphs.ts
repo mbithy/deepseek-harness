@@ -138,6 +138,28 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Serves the owner-only upload route that imports each conversation of a DeepSeek chat export as a Session, and the upload limits the browser checks first.',
   },
   {
+    key: 'contextReport',
+    pkg: 'context-report',
+    title: 'Read-only focus profiles over persisted Sessions',
+    mode: 'service',
+    note: 'Lists and folds stored Sessions without appending events or declaring storage; the bundled tool plugin exposes the corpus aggregate to a model.',
+  },
+  {
+    key: 'harnessSuite',
+    pkg: 'harness-suite',
+    title: 'Task suites with a deterministic split',
+    mode: 'service',
+    note: 'Reads one suite directory and partitions its current task set into evolve and held-out ids; it appends no events, declares no storage, and makes no model calls.',
+  },
+  {
+    key: 'harnessTrial',
+    pkg: 'harness-trial',
+    title: 'Measured harness trials',
+    mode: 'service',
+    consumers: ['harness-trial/tools'],
+    note: 'Materialises a candidate composition as a patch overlay, runs a task suite in child dsh processes, decides every task by its verifier, and stores the verified score with its token cost.',
+  },
+  {
     key: 'headlessStartup',
     pkg: 'headless',
     title: 'Headless invocation options',

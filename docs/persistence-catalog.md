@@ -42,6 +42,9 @@ The [format references](persistence-changes/historical-formats/README.md) cover 
 | `event:feedback/message-put` | event | `b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf` | [`{ type: "feedback/message-put" }`](#persistence-type-sha256-b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf) |
 | `event:feedback/record` | event | `b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8` | [`{ type: "feedback/record" }`](#persistence-type-sha256-b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8) |
 | `event:goal/change` | event | `763c8a20af487263a0080548274f7437ef4a86e0ba8769127d1ced10a72c664d` | [`{ type: "goal/change" }`](#persistence-type-sha256-763c8a20af487263a0080548274f7437ef4a86e0ba8769127d1ced10a72c664d) |
+| `event:harness-trial/completed` | event | `021ae8b8fb63e4fab08ca51f48772fc8dcee91ec2338542a48f16f693332bb33` | [`{ type: "harness-trial/completed" }`](#persistence-type-sha256-021ae8b8fb63e4fab08ca51f48772fc8dcee91ec2338542a48f16f693332bb33) |
+| `event:harness-trial/started` | event | `f741e7dbe6794ef7d40f8dafbc43961972167c04021f9b059f0061eca67ddb60` | [`{ type: "harness-trial/started" }`](#persistence-type-sha256-f741e7dbe6794ef7d40f8dafbc43961972167c04021f9b059f0061eca67ddb60) |
+| `event:harness-trial/task` | event | `7c99c0a4f2f3baab39a4ef9112137f8c9c24a6a5a30e7f61840e2b005b71634b` | [`{ type: "harness-trial/task" }`](#persistence-type-sha256-7c99c0a4f2f3baab39a4ef9112137f8c9c24a6a5a30e7f61840e2b005b71634b) |
 | `event:hook/invoked` | event | `8a6e1ec9e8db346b0e02f027db73c07a94f067a26d40c1aef1abd09c47ce7ba0` | [`{ type: "hook/invoked" }`](#persistence-type-sha256-8a6e1ec9e8db346b0e02f027db73c07a94f067a26d40c1aef1abd09c47ce7ba0) |
 | `event:hook/result` | event | `e75916628f3f10c2d50658bd143052a46285fbf1a9a700ba54947614603d26b4` | [`{ type: "hook/result" }`](#persistence-type-sha256-e75916628f3f10c2d50658bd143052a46285fbf1a9a700ba54947614603d26b4) |
 | `event:image/offload` | event | `b222069eea2d768065161c1147b1f2c78c1b54328c84b3586ae5c8f91b8ed35e` | [`{ type: "image/offload" }`](#persistence-type-sha256-b222069eea2d768065161c1147b1f2c78c1b54328c84b3586ae5c8f91b8ed35e) |
@@ -577,6 +580,69 @@ Source: [`packages/feedback/command-feedback/src/types.ts:40`](../packages/feedb
 ```
 
 Source: [`packages/goal/goal/src/domain.ts:66`](../packages/goal/goal/src/domain.ts)
+
+### `harness-trial/*`
+
+<a id="harness-trialcompleted--log-only"></a>
+
+#### `harness-trial/completed` — log-only
+
+```ts persistence-catalog
+/**
+ * A trial finished and stored its result.
+ * @param data - trial identity, the mean score, summed usage, and duration.
+ */
+'harness-trial/completed': {
+  trialId: string
+  score: number
+  totalUsage: TrialUsage
+  durationMs: number
+}
+```
+
+Source: [`packages/experimental/harness-trial/src/events.ts:42`](../packages/experimental/harness-trial/src/events.ts)
+
+<a id="harness-trialstarted--log-only"></a>
+
+#### `harness-trial/started` — log-only
+
+```ts persistence-catalog
+/**
+ * A trial accepted its task set and started its first child.
+ * @param data - trial identity, executed revision, suite, split side, and the selected task ids.
+ */
+'harness-trial/started': {
+  trialId: string
+  revisionId: string
+  suiteId: string
+  which: 'evolve' | 'heldOut'
+  taskIds: readonly string[]
+}
+```
+
+Source: [`packages/experimental/harness-trial/src/events.ts:18`](../packages/experimental/harness-trial/src/events.ts)
+
+<a id="harness-trialtask--log-only"></a>
+
+#### `harness-trial/task` — log-only
+
+```ts persistence-catalog
+/**
+ * One task was decided in the world across its rollouts.
+ * @param data - trial and task identity, the verdict, both exit codes, duration, and summed usage.
+ */
+'harness-trial/task': {
+  trialId: string
+  taskId: string
+  passed: boolean
+  exitCode: number | null
+  verifierExitCode: number | null
+  durationMs: number
+  usage: TrialUsage
+}
+```
+
+Source: [`packages/experimental/harness-trial/src/events.ts:29`](../packages/experimental/harness-trial/src/events.ts)
 
 ### `hook/*`
 
@@ -1881,6 +1947,14 @@ SHA-256: `e42b0f40b5d0b628c6e1c44a8fb9eda0780037a81959e1b93d2dfb47b46b0e87`
 
 `"every"`
 
+<a id="persistence-type-sha256-eb349993f7a73a01db11d9258acf0c71f73ec376e6eda1d9da3c35a24488cd2a"></a>
+
+### `"evolve"`
+
+SHA-256: `eb349993f7a73a01db11d9258acf0c71f73ec376e6eda1d9da3c35a24488cd2a`
+
+`"evolve"`
+
 <a id="persistence-type-sha256-fc351843b8ecbd05d739c4ca4fcd4bc7cfad6c0beacbbd48389959bb1bf06cf3"></a>
 
 ### `"external"`
@@ -1984,6 +2058,38 @@ SHA-256: `b815d7b91cdd9fc6ccc7dcba05cfc5ce1d55fab5fc0c0801803cd3630cedb602`
 SHA-256: `237c004c73b6b288246816e0d7fde16e09c63a47aa3b1227383d7afe58666163`
 
 `"goal/change"`
+
+<a id="persistence-type-sha256-6f1ad3759af6211af99f5ffe7f421cc538628c31a317807ad9d65a52a3a35328"></a>
+
+### `"harness-trial/completed"`
+
+SHA-256: `6f1ad3759af6211af99f5ffe7f421cc538628c31a317807ad9d65a52a3a35328`
+
+`"harness-trial/completed"`
+
+<a id="persistence-type-sha256-cdc7a3d964b31c0d03bc4356a5f81dff267ea55aac676bc4cc91cd7381c9353d"></a>
+
+### `"harness-trial/started"`
+
+SHA-256: `cdc7a3d964b31c0d03bc4356a5f81dff267ea55aac676bc4cc91cd7381c9353d`
+
+`"harness-trial/started"`
+
+<a id="persistence-type-sha256-c5464be408002e2bd398a7895a325fb4dedcf9cefd63f5ddcea4c0d5d0c116c4"></a>
+
+### `"harness-trial/task"`
+
+SHA-256: `c5464be408002e2bd398a7895a325fb4dedcf9cefd63f5ddcea4c0d5d0c116c4`
+
+`"harness-trial/task"`
+
+<a id="persistence-type-sha256-7f62b7ae11882dcb2f3eb6571b33baf8603c6a997ef5e04e0ca372440e60334e"></a>
+
+### `"heldOut"`
+
+SHA-256: `7f62b7ae11882dcb2f3eb6571b33baf8603c6a997ef5e04e0ca372440e60334e`
+
+`"heldOut"`
 
 <a id="persistence-type-sha256-dbdafceb9a900183cccc80596498d386f3bf7bddead2b8cfde68453aa4739edc"></a>
 
@@ -5553,6 +5659,24 @@ Sources: [`packages/workflow/tool-workflow/src/types.ts:14`](../packages/workflo
 | `name` | required | `string` |
 | `runId` | required | `string` |
 
+<a id="persistence-type-sha256-79de0f4aacab1b0dedd4890131e1a6e626811a032ba9d05e51fd05a2479bf306"></a>
+
+<a id="persistence-type-packagesexperimentalharness-trialsrctypeststrialusage"></a>
+
+<a id="persistence-type-trialusage"></a>
+
+### `TrialUsage`
+
+SHA-256: `79de0f4aacab1b0dedd4890131e1a6e626811a032ba9d05e51fd05a2479bf306`
+
+Sources: [`packages/experimental/harness-trial/src/types.ts:97`](../packages/experimental/harness-trial/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `inputTokens` | required | `number` |
+| `outputTokens` | required | `number` |
+| `totalTokens` | required | `number` |
+
 <a id="persistence-type-sha256-1f8c126cfab3df812cd115cfc23e3256f0fa2383400f4ce91ecad313577e59b0"></a>
 
 <a id="persistence-type-packagescoresessionsrctypeststurnendcancelcause"></a>
@@ -5911,6 +6035,17 @@ One of:
 
 - [`{ compactionId, llmStreamCall, maxTokens?, model, … }`](#persistence-type-sha256-a99ec0993c62c058e50af9f68922202a3b54f5e259bc2abf1915a73381d2316d)
 - [`{ compactionId, maxTokens?, model, provider, … }`](#persistence-type-sha256-576a2de8355eb09850963ff5953420b172e274d9283666eb7d889097db120796)
+
+<a id="persistence-type-sha256-c6f999a0f9a82528d5e4d29831a45191df51738d4fe0b16ff7c7e6c06bdc81c3"></a>
+
+### `union (2 variants)`
+
+SHA-256: `c6f999a0f9a82528d5e4d29831a45191df51738d4fe0b16ff7c7e6c06bdc81c3`
+
+One of:
+
+- `"evolve"`
+- `"heldOut"`
 
 <a id="persistence-type-sha256-5776e5553ff2dfe3f5bc202dbb1e7c9f93e35a531aebb7764c23b2b6153b2ccc"></a>
 
@@ -6526,6 +6661,39 @@ Sources: [`packages/experimental/liveshare/src/host/viewer-principal.ts:29`](../
 | `providerId` | required | `string` |
 | `subjectId` | required | `string` |
 | `tenantId` | required | `string` |
+
+<a id="persistence-type-sha256-759306b02fc567a93bf3bf80b218fd277a13f860f73acefce2cebbaa12e91295"></a>
+
+### `{ durationMs, exitCode, passed, taskId, … }`
+
+SHA-256: `759306b02fc567a93bf3bf80b218fd277a13f860f73acefce2cebbaa12e91295`
+
+Sources: [`packages/experimental/harness-trial/src/events.ts:29`](../packages/experimental/harness-trial/src/events.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `durationMs` | required | `number` |
+| `exitCode` | required | [`OptionalSessionSeq`](#persistence-type-sha256-3bd652ebfa8726b3ce3937a4f1bd2759e02f86b3a08a20f9e41a8513656fbc5f) |
+| `passed` | required | `boolean` |
+| `taskId` | required | `string` |
+| `trialId` | required | `string` |
+| `usage` | required | [`TrialUsage`](#persistence-type-sha256-79de0f4aacab1b0dedd4890131e1a6e626811a032ba9d05e51fd05a2479bf306) |
+| `verifierExitCode` | required | [`OptionalSessionSeq`](#persistence-type-sha256-3bd652ebfa8726b3ce3937a4f1bd2759e02f86b3a08a20f9e41a8513656fbc5f) |
+
+<a id="persistence-type-sha256-3826017f0aa6ba5169ab17db7696b8480cf913bdbfa022fe03cff6d8c7f53918"></a>
+
+### `{ durationMs, score, totalUsage, trialId }`
+
+SHA-256: `3826017f0aa6ba5169ab17db7696b8480cf913bdbfa022fe03cff6d8c7f53918`
+
+Sources: [`packages/experimental/harness-trial/src/events.ts:42`](../packages/experimental/harness-trial/src/events.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `durationMs` | required | `number` |
+| `score` | required | `number` |
+| `totalUsage` | required | [`TrialUsage`](#persistence-type-sha256-79de0f4aacab1b0dedd4890131e1a6e626811a032ba9d05e51fd05a2479bf306) |
+| `trialId` | required | `string` |
 
 <a id="persistence-type-sha256-c2a13242efc3bea4b36a843ddf1524ff4d33c765a71b582fa1fdbfa4fa148434"></a>
 
@@ -8329,6 +8497,22 @@ Sources: [`packages/core/session/src/types.ts:313`](../packages/core/session/src
 | `reason` | required | [`TurnEndReason`](#persistence-type-sha256-f1687f982fa3d41ef29e159feed154ecd13af4dd209acaee16038f223f2e9402) |
 | `turn` | required | `number` |
 
+<a id="persistence-type-sha256-9e7510d8a729ef988acc5689909a21d1862942f8eb0ec02fb0b9570dafbf8521"></a>
+
+### `{ revisionId, suiteId, taskIds, trialId, … }`
+
+SHA-256: `9e7510d8a729ef988acc5689909a21d1862942f8eb0ec02fb0b9570dafbf8521`
+
+Sources: [`packages/experimental/harness-trial/src/events.ts:18`](../packages/experimental/harness-trial/src/events.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `revisionId` | required | `string` |
+| `suiteId` | required | `string` |
+| `taskIds` | required | [`string[]`](#persistence-type-sha256-93c33d9687613293f8c95d46c4d922fe9ceae83b84c384beff5c3315abe005f2) |
+| `trialId` | required | `string` |
+| `which` | required | [`union (2 variants)`](#persistence-type-sha256-c6f999a0f9a82528d5e4d29831a45191df51738d4fe0b16ff7c7e6c06bdc81c3) |
+
 <a id="persistence-type-sha256-9a2a9029f8d7ede05336980d8342737557f487b913bfd28853d0ab5214600ab5"></a>
 
 ### `{ role: "user" }`
@@ -8837,6 +9021,54 @@ SHA-256: `763c8a20af487263a0080548274f7437ef4a86e0ba8769127d1ced10a72c664d`
 | `seq` | required | `number` |
 | `time` | required | `number` |
 | `type` | required | `"goal/change"` |
+
+<a id="persistence-type-sha256-021ae8b8fb63e4fab08ca51f48772fc8dcee91ec2338542a48f16f693332bb33"></a>
+
+<a id="persistence-type-eventharness-trialcompleted"></a>
+
+### `{ type: "harness-trial/completed" }`
+
+SHA-256: `021ae8b8fb63e4fab08ca51f48772fc8dcee91ec2338542a48f16f693332bb33`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ durationMs, score, totalUsage, trialId }`](#persistence-type-sha256-3826017f0aa6ba5169ab17db7696b8480cf913bdbfa022fe03cff6d8c7f53918) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"harness-trial/completed"` |
+
+<a id="persistence-type-sha256-f741e7dbe6794ef7d40f8dafbc43961972167c04021f9b059f0061eca67ddb60"></a>
+
+<a id="persistence-type-eventharness-trialstarted"></a>
+
+### `{ type: "harness-trial/started" }`
+
+SHA-256: `f741e7dbe6794ef7d40f8dafbc43961972167c04021f9b059f0061eca67ddb60`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ revisionId, suiteId, taskIds, trialId, … }`](#persistence-type-sha256-9e7510d8a729ef988acc5689909a21d1862942f8eb0ec02fb0b9570dafbf8521) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"harness-trial/started"` |
+
+<a id="persistence-type-sha256-7c99c0a4f2f3baab39a4ef9112137f8c9c24a6a5a30e7f61840e2b005b71634b"></a>
+
+<a id="persistence-type-eventharness-trialtask"></a>
+
+### `{ type: "harness-trial/task" }`
+
+SHA-256: `7c99c0a4f2f3baab39a4ef9112137f8c9c24a6a5a30e7f61840e2b005b71634b`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ durationMs, exitCode, passed, taskId, … }`](#persistence-type-sha256-759306b02fc567a93bf3bf80b218fd277a13f860f73acefce2cebbaa12e91295) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"harness-trial/task"` |
 
 <a id="persistence-type-sha256-8a6e1ec9e8db346b0e02f027db73c07a94f067a26d40c1aef1abd09c47ce7ba0"></a>
 

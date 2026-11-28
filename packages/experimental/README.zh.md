@@ -37,6 +37,10 @@ kind: "package-group"
 | 包 | 职责 | ctx 键 |
 |---|---|---|
 | [`tool-session-query`](tool-session-query/README.zh.md) | 按工作区授权的模型会话搜索、追踪与事件读取 | — |
+| [`context-report`](context-report/README.zh.md) | 针对已持久化 Session 的只读焦点画像与 `context_report` 工具 | `ctx.contextReport` |
+| [`harness-suite`](harness-suite/README.zh.md) | 任务套件加载与确定性的 evolve/留出切分 | `ctx.harnessSuite` |
+| [harness-trial](harness-trial/README.zh.md) | 已测量的 harness trial：候选覆盖层、隔离子进程运行与世界判定 | `ctx.harnessTrial` |
+| [harness-improvement-bundle](harness-improvement-bundle/README.zh.md) | 默认关闭的 bundle，挂载 harness 套件、trial 与 `harness_trial` 工具 | — |
 | [`session-search`](session-search/README.zh.md) | 可选实验性全局会话搜索工具 | — |
 | [`deepseek-chat-import`](deepseek-chat-import/README.zh.md) | 可选上传 DeepSeek 官网会话导出，存为所选工作区中的会话 | `ctx.deepseekChatImport` |
 | [`ralph-bundle`](ralph-bundle/README.zh.md) | 带隔离 workflow 引擎的可选重复委派 | — |
@@ -103,6 +107,7 @@ kind: "package-group"
 
 - [实验包发布说明](../../scripts/experimental-package-policy.ts)——默认公开与私有例外。
 - [工作树](../../docs/subsystems/worktrees.zh.md)——显式创建分支与检出目录。
+- [Harness 套件](../../docs/subsystems/harness-suite.zh.md)——任务套件格式与确定性的 evolve/留出切分。
 - [Forges](../../docs/subsystems/forge.zh.md)——变更请求提供方、状态轮询、Session 绑定与面板。
 - [计算机操作](../../docs/subsystems/computer-use.zh.md)——桌面提供方选择。
 - [浏览器操作](../../docs/subsystems/browser-use.zh.md)——浏览器提供方选择与 Session 所有权。

@@ -3133,6 +3133,41 @@
       "doc": "docs/subsystems/forge.md",
       "symbol": "ForgeAnnotationSource",
       "source": "packages/experimental/client-ui-forge/src/client/changes-service.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-suite.md",
+      "symbol": "HarnessTask",
+      "source": "packages/experimental/harness-suite/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-suite.md",
+      "symbol": "HarnessSuite",
+      "source": "packages/experimental/harness-suite/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-suite.md",
+      "symbol": "SuiteSplit",
+      "source": "packages/experimental/harness-suite/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-suite.md",
+      "symbol": "SplitRequest",
+      "source": "packages/experimental/harness-suite/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-improvement.md",
+      "symbol": "OverlayRowOp",
+      "source": "packages/experimental/harness-trial/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-improvement.md",
+      "symbol": "ResolvedEntry",
+      "source": "packages/experimental/harness-trial/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/harness-improvement.md",
+      "symbol": "TrialResult",
+      "source": "packages/experimental/harness-trial/src/types.ts"
     }
   ]
 }

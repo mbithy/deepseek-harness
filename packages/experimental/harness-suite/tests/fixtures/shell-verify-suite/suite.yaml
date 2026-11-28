@@ -1,0 +1,4 @@
+version: 1
+id: shell-verify
+description: A suite whose verifier argv carries shell syntax
+defaultTimeoutMs: 1000

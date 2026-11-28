@@ -1,0 +1,4 @@
+version: 1
+title: A verifier that expects a shell
+verify:
+  argv: ["node verify.mjs && echo ok"]

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Amélioration du harness",
+    "description": "Mesure une composition de harness candidate contre une suite de tâches dans des processus enfants séparés, décide chaque tâche dans le monde et enregistre le score vérifié avec son coût en jetons."
+  }
+}

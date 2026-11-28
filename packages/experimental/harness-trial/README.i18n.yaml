@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/harness-trial/README.md
+/:
+  en: 3dbb2a2705c092b6
+  zh: b49a51a145e3994b
+/deepseek-ai-dsh-harness-trial:
+  en: b804fed38eb1591b
+  zh: 039af00afcd7e566
+/deepseek-ai-dsh-harness-trial/summary:
+  en: a15a095968bc0904
+  zh: 6d4b342142b7c8b8
+/deepseek-ai-dsh-harness-trial/table-of-contents:
+  en: b563e4ec4727d0de
+  zh: f70d97cc82f12749
+/deepseek-ai-dsh-harness-trial/use-this-package:
+  en: 3754e85f4ad092b1
+  zh: 5d8ba9656be6574f
+/deepseek-ai-dsh-harness-trial/understand-the-implementation:
+  en: 18e63d1adb838e1c
+  zh: 2543e5ed537bc94f
+/deepseek-ai-dsh-harness-trial/further-exploration:
+  en: 179be72860aa3c06
+  zh: 13203d33a7ae96bf
+/deepseek-ai-dsh-harness-trial/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-harness-trial/model-experience/the-harness-trial-tool:
+  en: 22bc1c556a3cc64c
+  zh: 7e6ec4d65f85645e
+/deepseek-ai-dsh-harness-trial/model-experience/the-harness-trial-tool/what-the-model-sees:
+  en: a2a66c1836115947
+  zh: 35e2352b2ac9e57d
+/deepseek-ai-dsh-harness-trial/model-experience/the-harness-trial-tool/token-effect:
+  en: 3249d512c1324c56
+  zh: 6490445ce8949198
+/deepseek-ai-dsh-harness-trial/model-experience/the-harness-trial-tool/kv-cache-effect:
+  en: 8f7c8d17263f498e
+  zh: e32ec681909b3608
+/deepseek-ai-dsh-harness-trial/known-limitations-and-deferred-work:
+  en: a1be7974fe61ce63
+  zh: 255fe970a9bb198b
+/deepseek-ai-dsh-harness-trial/known-limitations-and-deferred-work/dev-note:
+  en: 163da7510a042038
+  zh: 6e7e5ae68e12c89c

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Aprimoramento do harness",
+    "description": "Mede uma composição de harness candidata contra uma suíte de tarefas em processos filhos separados, decide cada tarefa no mundo e registra a pontuação verificada com seu custo de tokens."
+  }
+}

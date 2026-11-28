@@ -37,6 +37,10 @@ Promotion requires a named product role, documented public behavior and limitati
 | Package | Role | ctx key |
 |---|---|---|
 | [`tool-session-query`](tool-session-query/README.md) | Workspace-authorized model session search, trace, and event reads | — |
+| [`context-report`](context-report/README.md) | Read-only focus profiles over persisted Sessions and the `context_report` tool | `ctx.contextReport` |
+| [`harness-suite`](harness-suite/README.md) | Task-suite loading and a deterministic evolve/held-out split | `ctx.harnessSuite` |
+| [harness-trial](harness-trial/README.md) | Measured harness trials: candidate overlays, isolated child runs, and world verdicts | `ctx.harnessTrial` |
+| [harness-improvement-bundle](harness-improvement-bundle/README.md) | Default-off bundle mounting the harness suite, trial, and `harness_trial` tool | — |
 | [`session-search`](session-search/README.md) | Optional experimental global session search tools | — |
 | [`deepseek-chat-import`](deepseek-chat-import/README.md) | Optional upload of DeepSeek website chat exports as Sessions in a chosen Workspace | `ctx.deepseekChatImport` |
 | [`ralph-bundle`](ralph-bundle/README.md) | Optional repeated delegation with an isolated workflow engine | — |
@@ -103,6 +107,7 @@ Promotion requires a named product role, documented public behavior and limitati
 
 - [Experimental publication reference](../../scripts/experimental-package-policy.ts) — public defaults and private exceptions.
 - [Worktrees](../../docs/subsystems/worktrees.md) — explicit branch and checkout creation.
+- [Harness suites](../../docs/subsystems/harness-suite.md) — the task-suite format and the deterministic evolve/held-out split.
 - [Forges](../../docs/subsystems/forge.md) — change request providers, status polling, Session bindings, and the panel.
 - [Computer use](../../docs/subsystems/computer-use.md) — desktop provider choices.
 - [Browser use](../../docs/subsystems/browser-use.md) — browser provider choices and Session ownership.

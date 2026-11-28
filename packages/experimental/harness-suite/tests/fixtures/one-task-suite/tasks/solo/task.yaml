@@ -1,0 +1,4 @@
+version: 1
+title: The only task
+verify:
+  argv: ["node", "verify.mjs"]

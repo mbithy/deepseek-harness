@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for harness-suite.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/harness-suite.md
+/harness-suites:
+  en: b369cc6aa32f6c6d
+  zh: 8819457248294f24
+/harness-suites/on-disk-format:
+  en: 03873ba0dd2e6453
+  zh: d9a099c95fd44292
+/harness-suites/split:
+  en: d3de3b1f975f2f21
+  zh: ef6a58631bc0774d
+/harness-suites/types:
+  en: b47ce30d7fe55049
+  zh: 09c32bae56cd8631

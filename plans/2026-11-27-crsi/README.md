@@ -13,6 +13,7 @@ Target paper: *Self-Improvement Memory Enables Continual Recursive Self-Improvem
 - [7. Six improvements on the research](#7-six-improvements-on-the-research)
 - [8. Delivered plans](#8-delivered-plans)
 - [9. Verified versus assumed](#9-verified-versus-assumed)
+- [10. Status at 2026-11-30](#10-status-at-2026-11-30)
 
 -----
 
@@ -143,3 +144,19 @@ Assumed, and therefore each is the first test in its plan:
 - That `llm-replay` can drive the child keylessly so the whole trial mechanism is testable without a model key. Plan 1 Task 9 builds exactly that fixture.
 
 No paid run was performed during this assessment. There is no `DEEPSEEK_API_KEY` in the environment and no root `.env`, so every claim above about trial mechanics is a composition-time observation, not an end-to-end scored run. The plans are written so that the mechanism is proven keylessly before anyone spends money on it.
+
+## 10. Status at 2026-11-30
+
+The programme moved from plan to running capability.
+
+**Built and green on 0.2.3-alpha.2.** `context-report`, `harness-suite` and `harness-trial` plus the default-off `harness-improvement-bundle`. 109 tests across 17 files, `typecheck` 5/5, `lint` 0 warnings and 0 errors, `build:artifacts` 8/8, `build:check` 2/2. The cordis 4.2.0-alpha.1 bump did not break them; the only adaptation was `context-report`'s `package.json` and two of its tests. The four packages required a version bump from 0.2.2-rc.5, which the workspace-version-coherence gate rejects.
+
+**Rebased and integrated.** `sim-work` carries three commits on the fork's `sim` (0.2.3-alpha.2), three ahead and zero behind, so it pushes as a fast-forward: `git push fork sim-work:sim`.
+
+**Live.** All five rows are mounted in the `web` profile and both tools registered after a restart. They are unpublished workspace packages, so they are linked from the checkout through `link:` dependencies rather than installed from a registry. A patch row naming a package directory composes but does not load (`ERR_UNSUPPORTED_DIR_IMPORT`), which is why the link route is the supported one.
+
+**Measured.** The first live profile, over the ten most recent Sessions, is in [focus-findings.md](focus-findings.md#second-measurement-the-live-profile-after-integration): tool results 76.03% of context bytes, skill catalog 3.23%, tool surface 39.8 advertised with 260 never called, cache-read share 99.52%. The catalog figure is roughly three times the 1% ceiling the baseline suggested, so that earlier correction was itself too confident.
+
+**Settings.** `tool-fs.readMaxBytes` is 24576 and active. `spill-policy.maxInlineTokens` remains at the shipped 12500 by choice, to be revisited after use, so only the read half of the measured 83.72% reduction is live.
+
+**Deferred.** Plan 2 and Plan 3 are unbuilt. The bundle icon has no designer approval. Nothing is published; the profile depends on the checkout path.

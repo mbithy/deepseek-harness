@@ -85,3 +85,25 @@ So the hypothesis is answered for focus: **two ordinary configuration values rem
 - Whether any of it improves *outcomes*. Every number here is a property of context, not of correctness. The trial harness exists to answer that, and it needs `rolloutsPerTask` first.
 - Whether the 82.61% is well spent. A tool result can be large and necessary. What the number establishes is where to look, not that the look will find waste.
 - Anything about sessions other than the 60 most recent top-level ones. Subagent children were excluded by design; their spend is invisible here.
+
+## Second measurement: the live profile after integration
+
+Taken 2026-11-30 through the `context_report` tool inside the running harness, over the ten most recent Sessions (2,839 requests, none refused). This is the first measurement where the instrument reads the same harness it ships in.
+
+| Component | 60-session baseline | 10-session live |
+|---|---|---|
+| Tool results | 82.61% | **76.03%** |
+| Conversation | 14.12% | 19.35% |
+| Skill catalog | 1.09% | **3.23%** |
+| System prompt | 1.98% | 1.19% |
+| Runtime context | 0.20% | 0.20% |
+
+Tool surface: **39.8** schemas advertised per session, **260** advertised-but-never-called, **0** deferred. Cache-read share **99.52%**. Waste: 41 repeated calls, 163 repeated reads, 187 steps with no tool call.
+
+**This corrects the correction.** Earlier analysis said catalog consolidation has a ceiling of about 1% of context. The live profile puts the catalog at **3.23%**, with 216 entries and 62 KB of descriptions, so in recent work the catalog is roughly three times that ceiling. The direction of the original finding stands, since tool results still dominate by an order of magnitude, but the magnitude was understated and consolidation is more defensible than the baseline alone suggested.
+
+**Truncation is routine, not rare.** The largest live results were three `reference_memory` calls at about 50 KB each and two `web_fetch` at about 51 KB, all pinned near the spill threshold. A cap hit this often is a working limit rather than a safety net, which is an argument for tuning it deliberately instead of leaving the shipped default.
+
+## Limits, unchanged
+
+Every number here describes context, not correctness. The A/B's tasks were built so the needed fact sat in the retained head or tail, so a mid-file fact is only shown recoverable through the offset footer, not through a real model choosing to use it. Replay fixes the model, so no score in this document is evidence about model performance. With a 99.52% cache-read share, none of it is a cost saving.

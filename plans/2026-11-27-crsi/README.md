@@ -111,9 +111,9 @@ Each one is a decision the plans implement, not a suggestion.
 
 **I5. Cost is a first-class outcome and selection is Pareto on score and cost.** Every trial records tokens and wall-clock from the child's structured output. This closes weakness 5.
 
-**I6. The store is installation-level, keyed by component and campaign.** Problems accumulate across campaigns, models, and suites, with provenance on every attempt. This closes weakness 7.
+**I6. The store is installation-level, keyed by component and campaign.** Problems accumulate across campaigns, models, and suites, with the campaign, round, suite, model and profile recorded on every attempt. This closes weakness 7.
 
-Two smaller additions: the paper's `carried_from` becomes an ordinary provenance field rather than a second code path, and interface compatibility becomes an explicit checked predicate over row ids instead of an assumption.
+Two smaller additions: the paper's `carried_from` becomes ordinary context fields rather than a second code path, and interface compatibility becomes an explicit checked predicate over row ids instead of an assumption.
 
 ## 8. Delivered plans
 

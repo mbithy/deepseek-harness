@@ -171,7 +171,7 @@ describe('recordPrediction', () => {
       overlay: { summary: 'add a check', ops: [] },
       revisionId: brandString<'RevisionId'>('r1'),
       prediction: [brandString<'TaskId'>('t1')],
-      provenance: { campaignId: undefined, round: 2, suiteId: brandString<'SuiteId'>('s'), modelLabel: 'm', profile: 'headless' },
+      context: { campaignId: undefined, round: 2, suiteId: brandString<'SuiteId'>('s'), modelLabel: 'm', profile: 'headless' },
     })
     expect(attempt.observed).toBeUndefined()
     expect(ctx.improvementMemory.attempt(attempt.id)?.prediction.taskIds).toHaveLength(1)

@@ -11,10 +11,10 @@ describe('Oxlint invocation', () => {
 
   it('bounds local invocations by the local worker budget', () => {
     expect(resolveOxlintInvocation(['.'], { PATH: '/bin' }, 256)).toEqual({
-      args: ['.', '--threads=12'],
-      env: { PATH: '/bin', GOMAXPROCS: '12' },
+      args: ['.', '--threads=8'],
+      env: { PATH: '/bin', GOMAXPROCS: '8' },
     })
-    expect(resolveOxlintInvocation(['.'], {}, 4).args).toEqual(['.', '--threads=4'])
+    expect(resolveOxlintInvocation(['.'], {}, 4).args).toEqual(['.', '--threads=3'])
   })
 
   it('passes a caller\'s own worker bound through without the environment setting', () => {

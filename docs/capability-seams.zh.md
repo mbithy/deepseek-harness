@@ -22,11 +22,22 @@ flowchart LR
   svc_deepseekChatImport["ctx.deepseekChatImport<br/>DeepSeek chat export import"]
   pkg_context_report["context-report"]
   svc_contextReport["ctx.contextReport<br/>Read-only focus profiles over persisted Sessions"]
+  pkg_repetition_miner["repetition-miner"]
+  svc_repetitionMiner["ctx.repetitionMiner<br/>Incremental repetition mining over persisted Sessions"]
+  pkg_repetition_miner_tools["repetition-miner/tools"]
+  pkg_candidate_store["candidate-store"]
+  svc_candidateStore["ctx.candidateStore<br/>Lifecycle store for induced artifacts"]
+  pkg_candidate_store_tools["candidate-store/tools"]
+  pkg_idle_maintenance["idle-maintenance"]
+  svc_idleMaintenance["ctx.idleMaintenance<br/>Scheduler-driven idle maintenance pass"]
   pkg_harness_suite["harness-suite"]
   svc_harnessSuite["ctx.harnessSuite<br/>Task suites with a deterministic split"]
   pkg_harness_trial["harness-trial"]
   svc_harnessTrial["ctx.harnessTrial<br/>Measured harness trials"]
   pkg_harness_trial_tools["harness-trial/tools"]
+  pkg_settings_tuner["settings-tuner"]
+  svc_settingsTuner["ctx.settingsTuner<br/>Measured settings ladder over one Config field"]
+  pkg_settings_tuner_tools["settings-tuner/tools"]
   pkg_headless["headless"]
   svc_headlessStartup["ctx.headlessStartup<br/>Headless invocation options"]
   pkg_experimental_client_ui_cot_translation["experimental-client-ui-cot-translation"]
@@ -374,6 +385,7 @@ flowchart LR
   pkg_bash_local --> svc_shell
   pkg_bash_sandbox --> svc_shell
   pkg_browser_use --> svc_browserUse
+  pkg_candidate_store --> svc_candidateStore
   pkg_cli_account --> svc_cliAccounts
   pkg_client_config --> svc_config
   pkg_client_connection --> svc_connection
@@ -440,6 +452,7 @@ flowchart LR
   pkg_host_directory_picker_native --> svc_directoryPicker
   pkg_host_product_telemetry_otel --> svc_productTelemetry
   pkg_host_webserver --> svc_webServer
+  pkg_idle_maintenance --> svc_idleMaintenance
   pkg_inspector --> svc_inspector
   pkg_jobs --> svc_jobs
   pkg_jobs_local --> svc_jobs
@@ -466,6 +479,7 @@ flowchart LR
   pkg_ptc_runtime --> svc_ptcRuntime
   pkg_ptc_runtime_node --> svc_ptcRuntime
   pkg_pwsh_local --> svc_shell
+  pkg_repetition_miner --> svc_repetitionMiner
   pkg_sandbox --> svc_sandbox
   pkg_sandbox_local --> svc_sandbox
   pkg_sandbox_policy --> svc_sandboxPolicy
@@ -488,6 +502,7 @@ flowchart LR
   pkg_session_title_all_prompts_llm --> svc_sessionTitle
   pkg_session_title_first_prompt_llm --> svc_sessionTitle
   pkg_settings --> svc_settings
+  pkg_settings_tuner --> svc_settingsTuner
   pkg_shell --> svc_shell
   pkg_shell_env --> svc_shellEnv
   pkg_skill --> svc_skills
@@ -554,6 +569,7 @@ flowchart LR
   svc_browserUse --> pkg_experimental_browser_use_chrome_devtools_mcp
   svc_browserUse --> pkg_experimental_browser_use_playwright_mcp
   svc_browserUse --> pkg_experimental_browser_use_stagehand_native
+  svc_candidateStore --> pkg_candidate_store_tools
   svc_clientModules --> pkg_client_hmr
   svc_compaction --> pkg_compaction_basic
   svc_computerUse --> pkg_experimental_computer_use_cua_driver_mcp
@@ -612,6 +628,7 @@ flowchart LR
   svc_remoteAccess --> pkg_api_gateway
   svc_remoteAccess --> pkg_api_session_controller
   svc_remoteAccess --> pkg_api_workspace_controller
+  svc_repetitionMiner --> pkg_repetition_miner_tools
   svc_sandbox --> pkg_api_terminal_controller
   svc_sandbox --> pkg_bash_sandbox
   svc_sandbox --> pkg_terminal_bash
@@ -643,6 +660,7 @@ flowchart LR
   svc_sessions --> pkg_session_query_sqlite
   svc_sessions --> pkg_subagent
   svc_settings --> pkg_api_settings_controller
+  svc_settingsTuner --> pkg_settings_tuner_tools
   svc_shell --> pkg_hooks_claude_code
   svc_shell --> pkg_hooks_codex
   svc_shell --> pkg_tool_bash
@@ -724,8 +742,12 @@ flowchart LR
 | `ctx.pluginRecommendations` | `service` | [`plugin-recommendations`](../packages/extensions/plugin-recommendations) | - | [`client-ui-plugin-recommendations`](../packages/client/ui-plugin-recommendations) | - | 读取官方插件卡片的当前目录文本，并在用户点击后通过配置插件管理器启用该插件。 |
 | `ctx.deepseekChatImport` | `service` | [`deepseek-chat-import`](../packages/experimental/deepseek-chat-import) | - | - | - | 提供仅 owner 可用的上传路由，把 DeepSeek 会话导出的每个对话导入为一个会话，并提供浏览器先行检查的上传上限。 |
 | `ctx.contextReport` | `service` | [`context-report`](../packages/experimental/context-report) | - | - | - | 在不追加事件、不声明存储的前提下列出并折叠已存储 Session；内置工具插件向模型暴露语料聚合。 |
+| `ctx.repetitionMiner` | `service` | [`repetition-miner`](../packages/experimental/repetition-miner) | - | `repetition-miner/tools` | - | 在每个 Session 的水位之后把重复的工具调用窗口挖掘进自己的存储域，并把每个模式归类为 script、skill 或 note；它不创建产物，也不追加会话事件。 |
+| `ctx.candidateStore` | `service` | [`candidate-store`](../packages/experimental/candidate-store) | - | `candidate-store/tools` | - | 把调用方提供的正文写为任何加载器都不扫描的草稿，只在有合格试验结果或已记录人工批准时激活它，经由过期与归档状态退役且不删除证据，并以环境差异重新提案已归档候选，而不是重新激活它。 |
+| `ctx.idleMaintenance` | `service` | [`idle-maintenance`](../packages/experimental/idle-maintenance) | - | - | - | 语料没有新材料时在免费的 watermark 比较处结束，否则在子进程中扫描重复工作模式，并向属主 agent 的下一步注入一条有界变更通知。 |
 | `ctx.harnessSuite` | `service` | [`harness-suite`](../packages/experimental/harness-suite) | - | - | - | 读取一个套件目录，并把其当前任务集切分为 evolve 与留出 id；不追加事件、不声明存储，也不发起模型调用。 |
 | `ctx.harnessTrial` | `service` | [`harness-trial`](../packages/experimental/harness-trial) | - | `harness-trial/tools` | - | 把候选组合物化为补丁覆盖层，在子 dsh 进程中运行任务套件，由校验器判定每个任务，并存储已验证的得分与令牌成本。 |
+| `ctx.settingsTuner` | `service` | [`settings-tuner`](../packages/experimental/settings-tuner) | - | `settings-tuner/tools` | - | 为每个候选值运行一次 harness 试验并折叠一次上下文，只接纳得分与上下文都不劣于当前值的候选，并在不应用的前提下给出帕累托胜者。 |
 | `ctx.headlessStartup` | `core` | [`headless`](../packages/bundle/headless) | - | [`headless`](../packages/bundle/headless) | - | 将解析后的任务和运行选项提供给无界面运行器及其 sandbox-policy 配置。 |
 | `ctx.cotTranslation` | `service` | [`experimental-client-ui-cot-translation`](../packages/experimental/client-ui-cot-translation) | - | - | - | 为展开的思考内容提供有界的 Session 翻译请求，不改变模型可见历史。 |
 | `ctx.translator` | `service` | [`experimental-translator`](../packages/experimental/translator) | - | [`experimental-client-ui-cot-translation`](../packages/experimental/client-ui-cot-translation) | - | 解析 Google 或 Bing 请求，并可选保留统一的实验性 Session 记录。 |

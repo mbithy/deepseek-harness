@@ -1,0 +1,4 @@
+version: 1
+id: tuner-probe
+description: Two containerless probe tasks for the settings tuner specs
+defaultTimeoutMs: 1000

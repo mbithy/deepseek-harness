@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-02-settings-tuner-notice.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-02-settings-tuner-notice.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-02-settings-tuner-notice:
+  en: 10e8127608c3629d
+  zh: 643cfed9d801d8bd
+/2026-12-02-settings-tuner-notice/summary:
+  en: 078093998dc6dbcb
+  zh: efefab379b95ee6c
+/2026-12-02-settings-tuner-notice/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-02-settings-tuner-notice/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-02-settings-tuner-notice/compatibility:
+  en: e59adcc680fd99ff
+  zh: 24ea0cd75d09669b
+/2026-12-02-settings-tuner-notice/verification:
+  en: 9c1586814b177d03
+  zh: 22ed0f9057bfb34a
+/2026-12-02-settings-tuner-notice/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

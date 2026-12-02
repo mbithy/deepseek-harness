@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for idle-maintenance.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/idle-maintenance.md
+/idle-maintenance:
+  en: 720807d86bfe415b
+  zh: b5ece685f5b50e55
+/idle-maintenance/use-this-package:
+  en: a6be26a3b457ce4d
+  zh: f2902ed397dfdbdf
+/idle-maintenance/use-this-package/requests-and-results:
+  en: 328ae6a7929a23a0
+  zh: ccf4d370149a7971
+/idle-maintenance/the-pass:
+  en: 29d9c8034a85a186
+  zh: 4ccf2f9c687258ad
+/idle-maintenance/durable-records:
+  en: cc17ab2c7a7a03ce
+  zh: a0bdc5a447ff9be6
+/idle-maintenance/child-protocol:
+  en: 0b6cfa97dd06c632
+  zh: fccb16058a204608
+/idle-maintenance/related-documentation:
+  en: 44bf3205357dc777
+  zh: 7722a2447803ee59

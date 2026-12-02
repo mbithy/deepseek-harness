@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for candidate-store.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/candidate-store.md
+/candidate-store:
+  en: dd221163f2a5b35f
+  zh: d3a9dc3253e0840b
+/candidate-store/use-this-package:
+  en: 56d18d7d8dd9ba9e
+  zh: 32d151179fbacf92
+/candidate-store/use-this-package/configuration:
+  en: b1b2e706b71c5217
+  zh: b5ddb7386016b4d7
+/candidate-store/use-this-package/requests-and-results:
+  en: 9fe395ea63e2543c
+  zh: 5ecf0dadecbbf7cb
+/candidate-store/lifecycle:
+  en: a60404f2f60e0f90
+  zh: 970e43ae7d32c2a3
+/candidate-store/promotion:
+  en: 9ce1c2ef264537d3
+  zh: 96ee3e53440b43c5
+/candidate-store/recall-and-the-environment-diff:
+  en: b53e5e10075b658d
+  zh: 32a31f3825d28f74
+/candidate-store/durable-records:
+  en: fd2f074c5504ea7e
+  zh: 2c9fa27d63d9bcc0
+/candidate-store/related-documentation:
+  en: 06840b4ccdeea4dd
+  zh: 2f6af641b3a68d1c

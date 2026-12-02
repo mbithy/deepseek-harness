@@ -74,6 +74,13 @@ import * as ToolSessionList from '@deepseek-ai/dsh-tool-session-list'
 import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
 import * as ContextReportTools from '@deepseek-ai/dsh-context-report/tools'
 import type ContextReportService from '@deepseek-ai/dsh-context-report'
+import * as RepetitionMinerTools from '@deepseek-ai/dsh-repetition-miner/tools'
+import type RepetitionMinerService from '@deepseek-ai/dsh-repetition-miner'
+import * as CandidateStoreTools from '@deepseek-ai/dsh-candidate-store/tools'
+import type CandidateStoreService from '@deepseek-ai/dsh-candidate-store'
+import * as SettingsTunerTools from '@deepseek-ai/dsh-settings-tuner/tools'
+import type SettingsTunerService from '@deepseek-ai/dsh-settings-tuner'
+import type HarnessTrialService from '@deepseek-ai/dsh-harness-trial'
 import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
 import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
 import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
@@ -624,6 +631,60 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
     note:
       'context_report returns the corpus aggregate as JSON. The analysis is read-only: it appends no session event and declares no storage domain, so it needs no persistence-format acknowledgement, migration, or snapshot transcript.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-repetition-miner',
+    dir: 'repetition-miner',
+    source: 'packages/experimental/repetition-miner/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.repetitionMiner', 'ctx.sessionPersistence and ctx.storageDomain (mounted behind the miner service)'],
+    writes: ['tool/call', 'tool/result', 'the repetition_miner storage domain: watermarks, patterns, and runs'],
+    async mount(ctx) {
+      // Schema harvest never lists or reads stored Sessions.
+      ctx.provide('repetitionMiner', {} as RepetitionMinerService)
+      await ctx.plugin(RepetitionMinerTools)
+    },
+    note:
+      'repetition_report mines only events after each Session watermark, or re-derives every pattern for `full: true`, and returns bounded rows plus the run record. The complete pattern and run records are durable in the repetition_miner domain. The tool writes only that domain: it appends no session event and changes no composition.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-candidate-store',
+    dir: 'candidate-store',
+    source: 'packages/experimental/candidate-store/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.candidateStore', 'ctx.storageDomain and ctx.fs (mounted behind the store service)'],
+    writes: [
+      'tool/call',
+      'tool/result',
+      'the candidate_store storage domain: candidates, sweeps, and recalls',
+      'the draft body and evidence.json under the configured body root',
+      'the promoted SKILL.md under the configured active skills directory',
+    ],
+    async mount(ctx) {
+      // Schema harvest never writes a draft or a skill file.
+      ctx.provide('candidateStore', {} as CandidateStoreService)
+      await ctx.plugin(CandidateStoreTools)
+    },
+    note:
+      'candidate_store exposes an induced artifact lifecycle. A promotion is refused with CANDIDATE_UNMEASURED unless a trial result is not worse than its baseline or a human approval is recorded; a recall re-enters the archived artifact as proposed with an environment diff and no measurement. The store writes the draft body under its own root and the active skill under the configured scanned skills directory; the skill loader is what makes the active artifact visible.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-settings-tuner',
+    dir: 'settings-tuner',
+    source: 'packages/experimental/settings-tuner/src/tools.ts',
+    requires: ['ctx.tools', 'ctx.settingsTuner', 'ctx.harnessTrial'],
+    writes: [
+      'tool/call',
+      'tool/result',
+      'harness-trial/started, harness-trial/task, and harness-trial/completed through ctx.harnessTrial',
+      'one settings-tuner notice in the calling Agent\'s next step when the winner differs',
+    ],
+    async mount(ctx) {
+      // Schema harvest never runs a paid trial or folds a stored corpus.
+      ctx.provide('settingsTuner', {} as SettingsTunerService)
+      ctx.provide('harnessTrial', {} as HarnessTrialService)
+      await ctx.plugin(SettingsTunerTools)
+    },
+    note:
+      'settings_tuner measures an ordered ladder of values for one Config field of one composition row. Every arm is a real harness trial on the evolve split, so each one spends tokens; the call requires an explicit token budget and stops launching arms once that budget is exceeded, reporting the arms it measured. An arm is admissible only when its trial score is not below the current value\'s and its context bytes per request are not above it. The result carries every measured arm, the overlay YAML that would set the winner, and a reason; nothing is applied.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-subagent-oar',

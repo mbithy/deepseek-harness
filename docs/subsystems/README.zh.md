@@ -11,6 +11,9 @@
 | [llm-streaming.md](llm-streaming.zh.md) | `packages/llm` 的对话类型——`Message`/`ContentBlock`、组装完成的模型请求、`StreamChunk` wire protocol 和适配器约定（adapter contract）、`BlockAssembler`，以及 `LlmAdapter` 提供方约定 |
 | [token-meter.md](token-meter.zh.md) | 不可变的标量与位置回放度量，附带已消费日志修订号 |
 | [context-report.md](context-report.zh.md) | 针对已持久化 Session 的只读焦点画像：请求面、组件占比、工具面宽度、浪费、token 用量与压缩遮蔽 |
+| [repetition-miner.md](repetition-miner.zh.md) | 对已持久化 Session 中重复的人类请求与工具序列进行只读挖掘：请求形状与聚类、产物类别、水位与运行记录 |
+| [candidate-store.md](candidate-store.zh.md) | 诱导产物的生命周期：把可度量的晋升写入被扫描的技能目录、保留证据的过期与归档退役、按请求删除，以及带环境差异的召回 |
+| [idle-maintenance.md](idle-maintenance.zh.md) | 由调度驱动的空闲维护通道：免费的 watermark 变更检查、进程外扫描子进程、提升门槛摘要，以及一条有界变更通知 |
 | [scope.md](scope.zh.md) | 作用域注册标识、dispatch 载体，以及拥有的 `Scope` 上下文 |
 | [typert.md](typert.zh.md) | 远程调用描述符、lookup/Context 声明、Typert 注册表，以及 Host Gateway/Client API 边界 |
 | [goal.md](goal.zh.md) | 持久 goal 标识、生命周期快照、激活、变更记录与 Round 归属 |
@@ -24,6 +27,7 @@
 | [forge.md](forge.zh.md) | 实验性代码托管变更请求：提供方契约、共享状态轮询与 Session 绑定 |
 | [harness-suite.md](harness-suite.zh.md) | 实验性 harness 任务套件：磁盘格式、确定性 evolve/留出切分与 `ctx.harnessSuite` API |
 | [harness-improvement.md](harness-improvement.zh.md) | 实验性 harness trial：候选覆盖层、冻结行、传输顺序、子进程执行、世界验证与 `ctx.harnessTrial` API |
+| [settings-tuner.md](settings-tuner.zh.md) | 实验性设置调优：单字段候选覆盖层、按试验得分与每请求上下文判定的可接纳性、token 预算、提案与 `ctx.settingsTuner` API |
 | [persistence.md](persistence.zh.md) | 持久性 seam：`SessionPersistence`、JSONL 提供方、`session/flush`、崩溃恢复、`SessionHeader` |
 | [settings.md](settings.zh.md) | 用户设置 seam：`SettingsNamespace` 注册、分层解析（默认值 → 组合 `base` → 用户文档）、owner scope、热提交 |
 | [credentials.md](credentials.zh.md) | 凭据 seam：配置中的 `CredentialRef` 引用（绝不含值）、按操作解析、对 UI 安全的 `CredentialInfo`、提供方来源层 |

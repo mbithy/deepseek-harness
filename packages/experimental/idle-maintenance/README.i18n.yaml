@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/idle-maintenance/README.md
+/:
+  en: 7896e21c4739f127
+  zh: 91622e140d7b0c2e
+/deepseek-ai-dsh-idle-maintenance:
+  en: 8e6f71f96fefa8f1
+  zh: c0612b3e14590c32
+/deepseek-ai-dsh-idle-maintenance/summary:
+  en: f404646d630dad36
+  zh: 5e7ea3f8953c8268
+/deepseek-ai-dsh-idle-maintenance/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-idle-maintenance/use-this-package:
+  en: f43e76d58f407203
+  zh: 08f13b5e1cf67fab
+/deepseek-ai-dsh-idle-maintenance/use-this-package/configuration:
+  en: 9b9604e311ff249e
+  zh: 76de5ef331270a4e
+/deepseek-ai-dsh-idle-maintenance/use-this-package/service-api:
+  en: 1b5b8877ed15ff1c
+  zh: 3a09fb9f99ed7153
+/deepseek-ai-dsh-idle-maintenance/use-this-package/error-handling:
+  en: a05cde41f0d636a6
+  zh: d743e6f551bde4a6
+/deepseek-ai-dsh-idle-maintenance/understand-the-implementation:
+  en: 64e7dc69acbe3033
+  zh: f3509949eececb4e
+/deepseek-ai-dsh-idle-maintenance/understand-the-implementation/the-pass:
+  en: c3dc8f9388680dcb
+  zh: 65f13486fb28e8fb
+/deepseek-ai-dsh-idle-maintenance/understand-the-implementation/the-child-protocol:
+  en: db1e04996988b35a
+  zh: 5a793a8773cbefda
+/deepseek-ai-dsh-idle-maintenance/understand-the-implementation/the-promotion-gate-and-the-digest:
+  en: 47fd1f420ca70b77
+  zh: 22cbdeed9a3f69a0
+/deepseek-ai-dsh-idle-maintenance/understand-the-implementation/durable-records:
+  en: 9496e9dc823456d9
+  zh: 6d9b3ad236a144ba
+/deepseek-ai-dsh-idle-maintenance/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-idle-maintenance/model-experience/maintenance-notice:
+  en: 87ba3a5379ca69a8
+  zh: f141669bb77713ee
+/deepseek-ai-dsh-idle-maintenance/model-experience/maintenance-notice/what-the-model-sees:
+  en: d6fbffee1b646619
+  zh: 1c03ccb96f9362e6
+/deepseek-ai-dsh-idle-maintenance/model-experience/maintenance-notice/what-the-model-sees/notice-framing:
+  en: 30ce50bb6601d989
+  zh: e79a6079cb0fab3d
+/deepseek-ai-dsh-idle-maintenance/model-experience/maintenance-notice/token-effect:
+  en: d26937b4bc588255
+  zh: b52e27b8ef8ece5e
+/deepseek-ai-dsh-idle-maintenance/model-experience/maintenance-notice/kv-cache-effect:
+  en: ea3d811effe4121d
+  zh: 396189cddf998e8d
+/deepseek-ai-dsh-idle-maintenance/known-limitations-and-deferred-work:
+  en: c51d03839b9200bd
+  zh: a57c9a89f9c8c66a
+/deepseek-ai-dsh-idle-maintenance/known-limitations-and-deferred-work/dev-note:
+  en: 89c334cf2877658e
+  zh: a162d801bc8b891a

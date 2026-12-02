@@ -20,11 +20,22 @@ flowchart LR
   svc_deepseekChatImport["ctx.deepseekChatImport<br/>DeepSeek chat export import"]
   pkg_context_report["context-report"]
   svc_contextReport["ctx.contextReport<br/>Read-only focus profiles over persisted Sessions"]
+  pkg_repetition_miner["repetition-miner"]
+  svc_repetitionMiner["ctx.repetitionMiner<br/>Incremental repetition mining over persisted Sessions"]
+  pkg_repetition_miner_tools["repetition-miner/tools"]
+  pkg_candidate_store["candidate-store"]
+  svc_candidateStore["ctx.candidateStore<br/>Lifecycle store for induced artifacts"]
+  pkg_candidate_store_tools["candidate-store/tools"]
+  pkg_idle_maintenance["idle-maintenance"]
+  svc_idleMaintenance["ctx.idleMaintenance<br/>Scheduler-driven idle maintenance pass"]
   pkg_harness_suite["harness-suite"]
   svc_harnessSuite["ctx.harnessSuite<br/>Task suites with a deterministic split"]
   pkg_harness_trial["harness-trial"]
   svc_harnessTrial["ctx.harnessTrial<br/>Measured harness trials"]
   pkg_harness_trial_tools["harness-trial/tools"]
+  pkg_settings_tuner["settings-tuner"]
+  svc_settingsTuner["ctx.settingsTuner<br/>Measured settings ladder over one Config field"]
+  pkg_settings_tuner_tools["settings-tuner/tools"]
   pkg_headless["headless"]
   svc_headlessStartup["ctx.headlessStartup<br/>Headless invocation options"]
   pkg_experimental_client_ui_cot_translation["experimental-client-ui-cot-translation"]
@@ -372,6 +383,7 @@ flowchart LR
   pkg_bash_local --> svc_shell
   pkg_bash_sandbox --> svc_shell
   pkg_browser_use --> svc_browserUse
+  pkg_candidate_store --> svc_candidateStore
   pkg_cli_account --> svc_cliAccounts
   pkg_client_config --> svc_config
   pkg_client_connection --> svc_connection
@@ -438,6 +450,7 @@ flowchart LR
   pkg_host_directory_picker_native --> svc_directoryPicker
   pkg_host_product_telemetry_otel --> svc_productTelemetry
   pkg_host_webserver --> svc_webServer
+  pkg_idle_maintenance --> svc_idleMaintenance
   pkg_inspector --> svc_inspector
   pkg_jobs --> svc_jobs
   pkg_jobs_local --> svc_jobs
@@ -464,6 +477,7 @@ flowchart LR
   pkg_ptc_runtime --> svc_ptcRuntime
   pkg_ptc_runtime_node --> svc_ptcRuntime
   pkg_pwsh_local --> svc_shell
+  pkg_repetition_miner --> svc_repetitionMiner
   pkg_sandbox --> svc_sandbox
   pkg_sandbox_local --> svc_sandbox
   pkg_sandbox_policy --> svc_sandboxPolicy
@@ -486,6 +500,7 @@ flowchart LR
   pkg_session_title_all_prompts_llm --> svc_sessionTitle
   pkg_session_title_first_prompt_llm --> svc_sessionTitle
   pkg_settings --> svc_settings
+  pkg_settings_tuner --> svc_settingsTuner
   pkg_shell --> svc_shell
   pkg_shell_env --> svc_shellEnv
   pkg_skill --> svc_skills
@@ -552,6 +567,7 @@ flowchart LR
   svc_browserUse --> pkg_experimental_browser_use_chrome_devtools_mcp
   svc_browserUse --> pkg_experimental_browser_use_playwright_mcp
   svc_browserUse --> pkg_experimental_browser_use_stagehand_native
+  svc_candidateStore --> pkg_candidate_store_tools
   svc_clientModules --> pkg_client_hmr
   svc_compaction --> pkg_compaction_basic
   svc_computerUse --> pkg_experimental_computer_use_cua_driver_mcp
@@ -610,6 +626,7 @@ flowchart LR
   svc_remoteAccess --> pkg_api_gateway
   svc_remoteAccess --> pkg_api_session_controller
   svc_remoteAccess --> pkg_api_workspace_controller
+  svc_repetitionMiner --> pkg_repetition_miner_tools
   svc_sandbox --> pkg_api_terminal_controller
   svc_sandbox --> pkg_bash_sandbox
   svc_sandbox --> pkg_terminal_bash
@@ -641,6 +658,7 @@ flowchart LR
   svc_sessions --> pkg_session_query_sqlite
   svc_sessions --> pkg_subagent
   svc_settings --> pkg_api_settings_controller
+  svc_settingsTuner --> pkg_settings_tuner_tools
   svc_shell --> pkg_hooks_claude_code
   svc_shell --> pkg_hooks_codex
   svc_shell --> pkg_tool_bash
@@ -722,8 +740,12 @@ flowchart LR
 | `ctx.pluginRecommendations` | `service` | [`plugin-recommendations`](../packages/extensions/plugin-recommendations) | - | [`client-ui-plugin-recommendations`](../packages/client/ui-plugin-recommendations) | - | Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click. |
 | `ctx.deepseekChatImport` | `service` | [`deepseek-chat-import`](../packages/experimental/deepseek-chat-import) | - | - | - | Serves the owner-only upload route that imports each conversation of a DeepSeek chat export as a Session, and the upload limits the browser checks first. |
 | `ctx.contextReport` | `service` | [`context-report`](../packages/experimental/context-report) | - | - | - | Lists and folds stored Sessions without appending events or declaring storage; the bundled tool plugin exposes the corpus aggregate to a model. |
+| `ctx.repetitionMiner` | `service` | [`repetition-miner`](../packages/experimental/repetition-miner) | - | `repetition-miner/tools` | - | Mines repeated tool-call windows after per-Session watermarks into its own storage domain and classifies each pattern as a script, skill, or note; it creates no artifact and appends no session event. |
+| `ctx.candidateStore` | `service` | [`candidate-store`](../packages/experimental/candidate-store) | - | `candidate-store/tools` | - | Writes a caller-supplied body as a draft no loader scans, activates it only with a qualifying trial result or a recorded human approval, retires it through stale and archived states without deleting its evidence, and re-proposes an archived candidate with an environment diff instead of reactivating it. |
+| `ctx.idleMaintenance` | `service` | [`idle-maintenance`](../packages/experimental/idle-maintenance) | - | - | - | Stops on a free watermark comparison when the corpus holds no new material, otherwise scans for repeated-work patterns in a child process and injects one bounded change notice into the owning agent's next step. |
 | `ctx.harnessSuite` | `service` | [`harness-suite`](../packages/experimental/harness-suite) | - | - | - | Reads one suite directory and partitions its current task set into evolve and held-out ids; it appends no events, declares no storage, and makes no model calls. |
 | `ctx.harnessTrial` | `service` | [`harness-trial`](../packages/experimental/harness-trial) | - | `harness-trial/tools` | - | Materialises a candidate composition as a patch overlay, runs a task suite in child dsh processes, decides every task by its verifier, and stores the verified score with its token cost. |
+| `ctx.settingsTuner` | `service` | [`settings-tuner`](../packages/experimental/settings-tuner) | - | `settings-tuner/tools` | - | Runs one harness trial and one context fold per ladder value, admits only arms whose score and context are both no worse than the current value, and proposes the Pareto winner without applying it. |
 | `ctx.headlessStartup` | `core` | [`headless`](../packages/bundle/headless) | - | [`headless`](../packages/bundle/headless) | - | Supplies parsed task and run options to the headless runner and its sandbox-policy configuration. |
 | `ctx.cotTranslation` | `service` | [`experimental-client-ui-cot-translation`](../packages/experimental/client-ui-cot-translation) | - | - | - | Serves reasoning translations, reuses saved results, and joins ordinary Session activation for uncached inactive Sessions. |
 | `ctx.translator` | `service` | [`experimental-translator`](../packages/experimental/translator) | - | [`experimental-client-ui-cot-translation`](../packages/experimental/client-ui-cot-translation) | - | Resolves Google or Bing requests and retains shared experimental records through the active Session writer. |

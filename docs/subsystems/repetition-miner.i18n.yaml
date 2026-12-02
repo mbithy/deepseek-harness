@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for repetition-miner.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/repetition-miner.md
+/repetition-miner:
+  en: 009c27678065a588
+  zh: c545ec4a3abbecc7
+/repetition-miner/use-this-package:
+  en: 7b183ce43d8f8cdf
+  zh: c65942440753e9be
+/repetition-miner/use-this-package/requests-and-results:
+  en: a7f0c9358c389b6e
+  zh: 6774ca7bfeb6025b
+/repetition-miner/durable-records:
+  en: 9f849e0afd7e8964
+  zh: ea4a7da6a376e24b
+/repetition-miner/extraction-and-classification:
+  en: a3501487b663ceac
+  zh: 6f202d0004a19c2f
+/repetition-miner/incremental-mining:
+  en: d51af5218b6db594
+  zh: 624b171e684006ae
+/repetition-miner/related-documentation:
+  en: 3b8ec029822a187c
+  zh: 667f82edf1093913

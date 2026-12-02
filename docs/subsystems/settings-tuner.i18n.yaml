@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for settings-tuner.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/subsystems/settings-tuner.md
+/settings-tuner:
+  en: f671e8a3d1f5e1d0
+  zh: e5406579832c3dcc
+/settings-tuner/one-field-per-arm:
+  en: 880be20f08a2e946
+  zh: f1f443228199ebce
+/settings-tuner/admissibility-and-selection:
+  en: 39ea03c972a52217
+  zh: a1e826d8cd6b6431
+/settings-tuner/the-budget:
+  en: 70a986ace8ec39cc
+  zh: b4f1a691f9dd103b
+/settings-tuner/the-context-measurement:
+  en: c8bff085b2aeeff0
+  zh: 235e57200653acc2
+/settings-tuner/the-notice:
+  en: cc291216d38e761b
+  zh: 8f8820e484c27da6
+/settings-tuner/result-and-refusals:
+  en: 0b90563f48ce5d95
+  zh: 6e09acf40735aaef

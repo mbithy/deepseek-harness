@@ -1,0 +1,94 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/repetition-miner/README.md
+/:
+  en: c77b51c06294a857
+  zh: 6c3ca745c4e1e005
+/deepseek-ai-dsh-repetition-miner:
+  en: 3812a0aec9a02ce3
+  zh: c4295bf9a5da2160
+/deepseek-ai-dsh-repetition-miner/summary:
+  en: f6b58b642c9e94a0
+  zh: dcd311556d3eaf76
+/deepseek-ai-dsh-repetition-miner/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-repetition-miner/use-this-package:
+  en: bfc6b3e8c8da12de
+  zh: a642039f8481aeec
+/deepseek-ai-dsh-repetition-miner/use-this-package/configuration:
+  en: c77cf613acb223ad
+  zh: 5265137bbb9ca8b9
+/deepseek-ai-dsh-repetition-miner/use-this-package/service-api:
+  en: 51d7bdea86a3626c
+  zh: 5727b7d83ade6cca
+/deepseek-ai-dsh-repetition-miner/use-this-package/durable-records:
+  en: 8ff28927a7b0a91c
+  zh: 2225cdcc2b44b93a
+/deepseek-ai-dsh-repetition-miner/use-this-package/error-handling:
+  en: e0291053c41ead6c
+  zh: fa16d6da732a103e
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation:
+  en: b5e7db77fa306bf0
+  zh: 099a508a41a75211
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/extraction:
+  en: a371c4220c71f731
+  zh: 1ef7afaa0fb1bcd2
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/request-shapes:
+  en: f7eaed37cf006ace
+  zh: 7ad99034893ea9d2
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/clustering:
+  en: 3e81b3b9d7522269
+  zh: 61b77e3ce5e985ac
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/normalisation:
+  en: af4d598ac8bb253a
+  zh: 3bcaba20ef6ceff4
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/classification:
+  en: a9ba33021d1a7e76
+  zh: b138a6c08ec4cef3
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/ranking:
+  en: 7b4ab835e73cd510
+  zh: 13967c2df1481233
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/bounded-storage:
+  en: a504b016a0c06647
+  zh: b70509ba6ef7bb7a
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/scan-memory:
+  en: fa1cfc29636f53da
+  zh: d5047984f810fbd5
+/deepseek-ai-dsh-repetition-miner/understand-the-implementation/incremental-runs:
+  en: 1680148eccd665ef
+  zh: 77c9d2d175004413
+/deepseek-ai-dsh-repetition-miner/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-schema:
+  en: dde4fb346791b0d3
+  zh: b89e90c2fcb34c0f
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-schema/what-the-model-sees:
+  en: 6ae39df3f4460e46
+  zh: f4cc2613115bab3c
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-schema/token-effect:
+  en: 11e6856afdf2c319
+  zh: 7566077cd7e130b3
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-schema/kv-cache-effect:
+  en: bbb678b215029bbd
+  zh: 797c9ed4966d2b0f
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-result:
+  en: b53a29147647c92a
+  zh: ac68c352f94ec68c
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-result/what-the-model-sees:
+  en: aa15d27184585269
+  zh: fd080f7de2639c78
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-result/token-effect:
+  en: b8dc0ecb73ab8313
+  zh: 0ee8da7a48d20d96
+/deepseek-ai-dsh-repetition-miner/model-experience/repetition-report-tool-result/kv-cache-effect:
+  en: 00655dbcd9ad2846
+  zh: 858a993c79fdaa04
+/deepseek-ai-dsh-repetition-miner/known-limitations-and-deferred-work:
+  en: ead9298672a88c00
+  zh: 403e70401e42c1d2
+/deepseek-ai-dsh-repetition-miner/known-limitations-and-deferred-work/dev-note:
+  en: ece4e25f6e010b58
+  zh: ccf1a825e39020c9

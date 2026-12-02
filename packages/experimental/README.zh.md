@@ -38,6 +38,9 @@ kind: "package-group"
 |---|---|---|
 | [`tool-session-query`](tool-session-query/README.zh.md) | 按工作区授权的模型会话搜索、追踪与事件读取 | — |
 | [`context-report`](context-report/README.zh.md) | 针对已持久化 Session 的只读焦点画像与 `context_report` 工具 | `ctx.contextReport` |
+| [`repetition-miner`](repetition-miner/README.zh.md) | 对已持久化 Session 中重复的人类请求与工具序列进行只读挖掘，每个模式带产物类别，以及 `repetition_report` 工具 | `ctx.repetitionMiner` |
+| [`candidate-store`](candidate-store/README.zh.md) | 诱导产物生命周期：把可度量的晋升写入被扫描的技能目录、保留证据的退役，以及带环境差异的召回 | `ctx.candidateStore` |
+| [`idle-maintenance`](idle-maintenance/README.zh.md) | 由调度驱动的空闲通道：免费的 watermark 变更检测、进程外重复扫描，以及一条有界变更通知 | `ctx.idleMaintenance` |
 | [`harness-suite`](harness-suite/README.zh.md) | 任务套件加载与确定性的 evolve/留出切分 | `ctx.harnessSuite` |
 | [harness-trial](harness-trial/README.zh.md) | 已测量的 harness trial：候选覆盖层、隔离子进程运行与世界判定 | `ctx.harnessTrial` |
 | [harness-improvement-bundle](harness-improvement-bundle/README.zh.md) | 默认关闭的 bundle，挂载 harness 套件、trial 与 `harness_trial` 工具 | — |
@@ -112,6 +115,8 @@ kind: "package-group"
 - [计算机操作](../../docs/subsystems/computer-use.zh.md)——桌面提供方选择。
 - [浏览器操作](../../docs/subsystems/browser-use.zh.md)——浏览器提供方选择与 Session 所有权。
 - [Agent Teams 子系统](../../docs/subsystems/agent-team.zh.md)——持久 Team 类型与 `ctx.agentTeams` 服务 API。
+- [候选库](../../docs/subsystems/candidate-store.zh.md)——诱导产物的生命周期、其晋升门槛与召回。
+- [空闲维护](../../docs/subsystems/idle-maintenance.zh.md)——免费变更检查、扫描子进程与变更通知。
 - [实验子树规则](AGENTS.md)——实验状态放宽了什么、不放宽什么。
 
 -----

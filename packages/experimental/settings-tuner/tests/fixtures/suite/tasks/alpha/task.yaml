@@ -1,0 +1,4 @@
+version: 1
+title: Alpha probe
+verify:
+  argv: ["node", "verify.mjs"]

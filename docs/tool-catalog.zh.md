@@ -47,6 +47,9 @@
 | `@deepseek-ai/dsh-tool-session-list` | `list_session`、`list_workspace` | `ctx.tools`、`ctx.sessions`、`ctx.sessionQuery`、`ctx.workspaceRegistry`、`ctx.sessionProjections` | `tool/call`、`tool/result` | - | 选择启用后，可读取已挂载运行时中全部 Workspace 和 Session 的列表元数据。冷会话的标题和活动时间使用可选的投影缓存；值缺失时，标题为 null，最近活动时间取创建时间。不会激活 Agent。 |
 | `@deepseek-ai/dsh-tool-session-query` | `session_event_read`、`session_event_search`、`session_event_trace`、`session_search`、`session_trace` | `ctx.tools`、`ctx.systemPrompt`、`ctx.sessionQuery`、`a calling Agent for workspace authority` | `tool/call`、`tool/result` | - | 这 5 个只读工具会隐藏提供方游标，并根据不可变的调用 agent 会话为每个结果授权。该包需要选择启用；需要强制截止时间或限制行内输出的组合还会挂载通用超时或 spill 策略。 |
 | `@deepseek-ai/dsh-context-report` | `context_report` | `ctx.tools`, `ctx.contextReport`, `ctx.sessionPersistence (mounted behind the report service)` | `tool/call`, `tool/result` | - | context_report 以 JSON 返回语料聚合。该分析是只读的：它不追加任何会话事件，也不声明存储域，因此不需要持久化格式确认、迁移或快照转录。 |
+| `@deepseek-ai/dsh-repetition-miner` | `repetition_report` | `ctx.tools`、`ctx.repetitionMiner`、`ctx.sessionPersistence and ctx.storageDomain (mounted behind the miner service)` | `tool/call`、`tool/result`、`the repetition_miner storage domain: watermarks, patterns, and runs` | - | repetition_report 只挖掘每个 Session 水位之后的事件，或在 `full: true` 时重新推导每个模式，并返回有界的行以及运行记录。完整的模式与运行记录持久化在 repetition_miner 域中。该工具只写该域：它不追加会话事件，也不改变任何组合。 |
+| `@deepseek-ai/dsh-candidate-store` | `candidate_store` | `ctx.tools`、`ctx.candidateStore`、`ctx.storageDomain and ctx.fs (mounted behind the store service)` | `tool/call`、`tool/result`、`the candidate_store storage domain: candidates, sweeps, and recalls`、`the draft body and evidence.json under the configured body root`、`the promoted SKILL.md under the configured active skills directory` | - | candidate_store 把诱导出的技能作为生命周期管理。晋升会以 CANDIDATE_UNMEASURED 被拒绝，除非试验结果不比基线差，或已记录人工批准；召回会把已归档产物以 proposed 重新送回，并带上环境差异且不带度量。本库把草稿正文写入自己的根目录，把活跃技能写入配置的受扫描技能目录，是技能加载器让它变得可见。 |
+| `@deepseek-ai/dsh-settings-tuner` | `settings_tuner` | `ctx.tools`, `ctx.settingsTuner`, `ctx.harnessTrial` | `tool/call`, `tool/result`, `harness-trial/started, harness-trial/task, and harness-trial/completed through ctx.harnessTrial`, `one settings-tuner notice in the calling Agent's next step when the winner differs` | - | settings_tuner 为一个组合行的单个 Config 字段测量一档有序候选值。每个候选都是 evolve 分片上的一次真实 harness 试验，因此每一个都要花费 token；调用要求显式的 token 预算，并在预算超限时停止启动新候选，报告它已测量的候选。只有当候选的试验得分不低于当前值、且每请求上下文字节不高于当前值时，它才可接纳。结果携带每个已测量的候选、会设置胜者的覆盖层 YAML，以及一条理由；不应用任何改动。 |
 | `@deepseek-ai/dsh-experimental-tool-subagent-oar` | `subagent_oar` | `ctx.tools`, `ctx.subagents` | `tool/call`, `tool/result`, `parent subagent catalog and completion notices` | - | subagent_oar 工具在为外部提供方配置的别名之间选择。本目录展示 Codex 和 Claude Code 别名；每个部署自行选择提供方。原生模型和权限设置由所选提供方的配置决定。 |
 | `@deepseek-ai/dsh-tool-subagent` | `list_subagent_models`、`subagent` | `ctx.tools`、`ctx.subagents`、`ctx.systemPrompt`、`ctx.sessionProjections`、`用于模型发现和所选路由校验的 ctx.llm` | `tool/call`、`tool/result`、`child session events through the chosen provider` | `subagent`、`subagent_fork` | 加载时的 `toolName` 选择委派名称（默认为 `subagent`）；`modelSelection` 增加可选路由字段。`modelDiscovery` 默认关闭，每个作用域由一个实例注册共享发现工具。Web 与 Desktop preset 启用 spawn 发现和路由字段，并为 `subagent_fork` 保持路由字段关闭。Host 设置服务为每个新顶层 Session 记录授权；子 Session 继承该授权。没有已记录策略时，发现和显式选择只允许当前父级路由。每次委派都会立即返回子代理的名称；本地子代理接受后续消息，外部后端自动汇报单次执行结果。 |
 | `@deepseek-ai/dsh-tool-subagent-control` | `interrupt_agent`、`list_agents`、`send_message`、`wait_agent` | `ctx.tools`、`ctx.subagents`、`ctx.agents` | `tool/call`、`tool/result`、`child session events through ctx.subagents` | - | 共享控制工具发现并联系 subagent 树中的 Agent，中断有权控制的后代，并等待调用者收件箱中的输入。绑定提供方的 `tool-subagent` 实例提供委派工具。 |
@@ -2225,6 +2228,254 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 来源：[`packages/experimental/context-report/src/tools.ts`](../packages/experimental/context-report/src/tools.ts)
 
 context_report 以 JSON 返回语料聚合。该分析是只读的：它不追加任何会话事件，也不声明存储域，因此不需要持久化格式确认、迁移或快照转录。
+
+<a id="deepseek-aidsh-repetition-miner"></a>
+
+## `@deepseek-ai/dsh-repetition-miner`
+
+### `repetition_report`
+
+挖掘你已持久化的 Session 中重复的工作，并报告评分最高的模式。这是对 Session 日志的只读分析：它不追加会话事件，也不改变任何组合；其唯一的持久化写入是它自己的 repetition_miner 存储记录。部署配置决定挖掘哪种重复单位。默认的 "user-request" 挖掘人类提示词：提示词被归一化为请求形状（转小写、折叠空白，绝对路径、UUID、日期、8 位以上十六进制 id 与裸数字替换为词元，剥离前导填充词与尾部礼貌语），近似相同的形状按 0.8 的词元集合 Jaccard 相似度聚类，每次出现与请求到其轮次结束之间的工具调用配对。另一种 "tool-sequence" 挖掘一个轮次内连续的工具调用。默认情况下每个 Session 只挖掘其已存储水位之后的事件，因此新材料只会补充新的出现；`full: true` 从零重扫每个 Session 并重新推导记录，结果会说明这一点。模式在重复之后才被记录，因此只出现一次的请求或序列不构成模式。每一行按以下规则分类：固定命令序列为 `script`，一次固定的工具调用为 `tool`，内容变化但处理形状稳定为 `skill`，每次处理都不同或完全没有运行工具的重复请求为 `note`；`rule` 说明触发的是哪条规则。行按 `score` 排序，它是估计收益：出现次数更多、不同 Session 更多、处理过程更长、失败率更高的模式排在单纯的频繁习惯之前，note 排在其它类别之后。`occurrences` 一并报告，使评分背后的频次保持可见。请求行携带请求形状及其最强的若干处理方式；工具序列行携带序列本身。失败率是其轮次未完成的出现所占比例，当没有任何出现带有已记录的轮次结果时为 null。结果至多包含 `limit` 行，每个文本字段有界；完整的记录在磁盘上的 repetition_miner 存储域中。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "full": {
+      "type": "boolean",
+      "description": "Rescan every Session from zero and re-derive all records. Omit to mine only events after each Session watermark."
+    },
+    "klass": {
+      "type": "string",
+      "description": "Return only this artifact class: script, tool, skill, or note.",
+      "enum": [
+        "script",
+        "tool",
+        "skill",
+        "note"
+      ]
+    },
+    "minOccurrences": {
+      "type": "integer",
+      "description": "Return only patterns that occurred at least this many times."
+    },
+    "minSessions": {
+      "type": "integer",
+      "description": "Return only patterns seen in at least this many distinct Sessions."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum pattern rows to return, from 1 to 25; defaults to 10."
+    }
+  }
+}
+```
+
+来源：[`packages/experimental/repetition-miner/src/tools.ts`](../packages/experimental/repetition-miner/src/tools.ts)
+
+repetition_report 只挖掘每个 Session 水位之后的事件，或在 `full: true` 时重新推导所有记录，并返回有界的行以及运行记录。完整的模式与运行记录持久化在 repetition_miner 域中。该工具只写该域：它不追加会话事件，也不改变任何组合。
+
+<a id="deepseek-aidsh-candidate-store"></a>
+
+## `@deepseek-ai/dsh-candidate-store`
+
+### `candidate_store`
+
+把诱导出的技能作为生命周期管理：提案是一份任何 skill 加载器都不会扫描的草稿正文与证据；晋升把它写入加载器确实会扫描的技能目录；过期、归档与被召回的候选会离开该目录，同时保留其证据。晋升需要度量：一次候选分不低于其基线的试验，或一条已记录的人工批准。没有度量时，本库会以 CANDIDATE_UNMEASURED 拒绝，而不是激活一个看似合理的想法。清理会把超过配置时长未被使用的活跃候选标记为过期，并把已经过期的候选归档——这会把它从加载器目录移除，但保留其正文与证据；除非调用显式请求删除，否则不删除任何内容，且只删除项目已不活跃、超过删除时长的已归档候选。召回会把已归档候选以 proposed 重新送回，绝不直接回到 active，并附带对项目根、命令形态与验证时记录的工具版本的环境差异；被召回的候选必须重新度量。list 与 show 读取本库，propose 写入调用方提供的正文，promote 激活它，sweep 执行退役，recall 重新提案一个已归档匹配。结果是有限的；完整记录在 candidate_store 存储中。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "operation": {
+      "type": "string",
+      "description": "Which lifecycle operation to run.",
+      "enum": [
+        "list",
+        "show",
+        "propose",
+        "promote",
+        "sweep",
+        "recall"
+      ]
+    },
+    "candidateId": {
+      "type": "string",
+      "description": "Candidate id for show and promote."
+    },
+    "patternId": {
+      "type": "string",
+      "description": "Pattern id the candidate was induced from, for propose, and the match key for recall."
+    },
+    "klass": {
+      "type": "string",
+      "description": "Artifact class for propose. Only skill can be promoted, because activation writes a skill bundle.",
+      "enum": [
+        "skill",
+        "script",
+        "note"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "description": "Lowercase hyphenated skill name for propose; it becomes the active bundle directory."
+    },
+    "description": {
+      "type": "string",
+      "description": "One-line description for propose; it becomes the promoted skill description."
+    },
+    "whenToUse": {
+      "type": "string",
+      "description": "Optional when-to-use line for propose; it becomes the promoted skill whenToUse."
+    },
+    "body": {
+      "type": "string",
+      "description": "Complete artifact body for propose. The store never writes or edits this content itself."
+    },
+    "projectRoot": {
+      "type": "string",
+      "description": "Absolute project root the pattern occurs in."
+    },
+    "occurrences": {
+      "type": "integer",
+      "description": "Occurrences the pattern was observed with, at least 1."
+    },
+    "sessions": {
+      "type": "array",
+      "description": "Session ids holding those occurrences, at least one.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commandShapes": {
+      "type": "array",
+      "description": "Command shapes the occurrences shared, for the recall environment diff.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional note retained with the evidence."
+    },
+    "state": {
+      "type": "string",
+      "description": "Filter list to one lifecycle state.",
+      "enum": [
+        "proposed",
+        "measured",
+        "active",
+        "stale",
+        "archived",
+        "recalled"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum candidate rows to return, from 1 to 25; defaults to 10."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Which source allows a promote: a qualifying trial result or a recorded human approval.",
+      "enum": [
+        "measured",
+        "human-approved"
+      ]
+    },
+    "trialId": {
+      "type": "string",
+      "description": "Trial identity for a measured promote; attached before promotion."
+    },
+    "suiteId": {
+      "type": "string",
+      "description": "Suite the measured promote trial ran."
+    },
+    "revisionId": {
+      "type": "string",
+      "description": "Candidate revision the measured promote trial executed."
+    },
+    "baselineScore": {
+      "type": "number",
+      "description": "Baseline score the measured promote trial compared against, from 0 to 1."
+    },
+    "candidateScore": {
+      "type": "number",
+      "description": "Score the candidate revision reached, from 0 to 1."
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "Who approved a human-approved promote; attached before promotion."
+    },
+    "approvalNote": {
+      "type": "string",
+      "description": "Optional reason retained with a human approval."
+    },
+    "deleteArchived": {
+      "type": "boolean",
+      "description": "For sweep: explicitly request deletion of archived candidates past the deletion age whose project is not active."
+    }
+  },
+  "required": [
+    "operation"
+  ]
+}
+```
+
+来源：[`packages/experimental/candidate-store/src/tools.ts`](../packages/experimental/candidate-store/src/tools.ts)
+
+candidate_store 暴露诱导产物的生命周期。除非试验结果不比其基线差或已记录人工批准，晋升会以 CANDIDATE_UNMEASURED 被拒绝；召回会把已归档产物以 proposed 重新送回，并带上环境差异且不带度量。本库把草稿正文写入自己的根目录，把活跃技能写入配置的受扫描技能目录，正是技能加载器让它可见。
+
+<a id="deepseek-aidsh-settings-tuner"></a>
+
+## `@deepseek-ai/dsh-settings-tuner`
+
+### `settings_tuner`
+
+为一个组合行的单个 Config 字段测量一小档候选值并给出其中最好的一个。每个值都是套件 evolve 分片上的一次真实 harness 试验，每个候选还会把自己的子 Session 交给上下文报告折叠，因此一个值同时按结果与上下文判定。只有试验得分不低于当前值、且每请求上下文字节不高于当前值的值才可接纳；在可接纳的值中，上下文最低者胜出，其次是 token 用量最低者，最后是候选档位置最靠前者。结果携带每个已测量的候选、会设置胜者的覆盖层 YAML，以及一条理由。不应用任何改动：由人通过 profile 或插件配置应用该覆盖层。每个候选都会花费真实 token，因此调用要求显式的 token 预算，并在预算超限时停止，报告它已测量的候选，而不是静默完成。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "rowId": {
+      "type": "string",
+      "description": "Composition row id whose Config field is tuned, for example \"tool-fs\"."
+    },
+    "configPath": {
+      "type": "string",
+      "description": "Dotted path of the field inside that row's config, for example \"readMaxBytes\"."
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Ordered candidate values. The current value is measured first and is never measured twice.",
+      "items": {}
+    },
+    "suitePath": {
+      "type": "string",
+      "description": "Directory holding the suite's suite.yaml and tasks/."
+    },
+    "profile": {
+      "type": "string",
+      "description": "Profile every arm child boots; omitted uses the profile the trial service is configured with."
+    },
+    "maxTokens": {
+      "type": "integer",
+      "description": "Provider tokens every arm may spend in total; the run stops launching arms once the total passes it."
+    }
+  },
+  "required": [
+    "rowId",
+    "configPath",
+    "candidates",
+    "suitePath",
+    "maxTokens"
+  ]
+}
+```
+
+来源：[`packages/experimental/settings-tuner/src/tools.ts`](../packages/experimental/settings-tuner/src/tools.ts)
+
+settings_tuner 为一个组合行的单个 Config 字段测量一档有序候选值。每个候选都是 evolve 分片上的一次真实 harness 试验，因此每一个都要花费 token；调用要求显式的 token 预算，并在预算超限时停止启动新候选，报告它已测量的候选。只有当候选的试验得分不低于当前值、且每请求上下文字节不高于当前值时，它才可接纳。结果携带每个已测量的候选、会设置胜者的覆盖层 YAML，以及一条理由；不应用任何改动。
 
 <a id="deepseek-aidsh-experimental-tool-subagent-oar"></a>
 

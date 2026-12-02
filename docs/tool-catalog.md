@@ -43,6 +43,9 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-session-list` | `list_session`, `list_workspace` | `ctx.tools`, `ctx.sessions`, `ctx.sessionQuery`, `ctx.workspaceRegistry`, `ctx.sessionProjections` | `tool/call`, `tool/result` | - | Opt-in access to all Workspace and Session list metadata in the mounted runtime. Cold titles and activity use the optional projection cache; absent values become null titles and creation-time recency. No Agent is activated. |
 | `@deepseek-ai/dsh-tool-session-query` | `session_event_read`, `session_event_search`, `session_event_trace`, `session_search`, `session_trace` | `ctx.tools`, `ctx.systemPrompt`, `ctx.sessionQuery`, `ctx.agents`, `a calling Agent for workspace authority` | `tool/call`, `tool/result` | - | The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is opt-in; compositions that need enforced deadlines or bounded inline output also mount the generic timeout or spill policies. |
 | `@deepseek-ai/dsh-context-report` | `context_report` | `ctx.tools`, `ctx.contextReport`, `ctx.sessionPersistence (mounted behind the report service)` | `tool/call`, `tool/result` | - | context_report returns the corpus aggregate as JSON. The analysis is read-only: it appends no session event and declares no storage domain, so it needs no persistence-format acknowledgement, migration, or snapshot transcript. |
+| `@deepseek-ai/dsh-repetition-miner` | `repetition_report` | `ctx.tools`, `ctx.repetitionMiner`, `ctx.sessionPersistence and ctx.storageDomain (mounted behind the miner service)` | `tool/call`, `tool/result`, `the repetition_miner storage domain: watermarks, patterns, and runs` | - | repetition_report mines only events after each Session watermark, or re-derives every pattern for `full: true`, and returns bounded rows plus the run record. The complete pattern and run records are durable in the repetition_miner domain. The tool writes only that domain: it appends no session event and changes no composition. |
+| `@deepseek-ai/dsh-candidate-store` | `candidate_store` | `ctx.tools`, `ctx.candidateStore`, `ctx.storageDomain and ctx.fs (mounted behind the store service)` | `tool/call`, `tool/result`, `the candidate_store storage domain: candidates, sweeps, and recalls`, `the draft body and evidence.json under the configured body root`, `the promoted SKILL.md under the configured active skills directory` | - | candidate_store exposes an induced artifact lifecycle. A promotion is refused with CANDIDATE_UNMEASURED unless a trial result is not worse than its baseline or a human approval is recorded; a recall re-enters the archived artifact as proposed with an environment diff and no measurement. The store writes the draft body under its own root and the active skill under the configured scanned skills directory; the skill loader is what makes the active artifact visible. |
+| `@deepseek-ai/dsh-settings-tuner` | `settings_tuner` | `ctx.tools`, `ctx.settingsTuner`, `ctx.harnessTrial` | `tool/call`, `tool/result`, `harness-trial/started, harness-trial/task, and harness-trial/completed through ctx.harnessTrial`, `one settings-tuner notice in the calling Agent's next step when the winner differs` | - | settings_tuner measures an ordered ladder of values for one Config field of one composition row. Every arm is a real harness trial on the evolve split, so each one spends tokens; the call requires an explicit token budget and stops launching arms once that budget is exceeded, reporting the arms it measured. An arm is admissible only when its trial score is not below the current value's and its context bytes per request are not above it. The result carries every measured arm, the overlay YAML that would set the winner, and a reason; nothing is applied. |
 | `@deepseek-ai/dsh-experimental-tool-subagent-oar` | `subagent_oar` | `ctx.tools`, `ctx.subagents` | `tool/call`, `tool/result`, `parent subagent catalog and completion notices` | - | The subagent_oar tool selects among configured aliases for external providers. This catalog shows Codex and Claude Code aliases; each deployment chooses its providers. Native model and permission settings belong to the selected provider configuration. |
 | `@deepseek-ai/dsh-tool-subagent` | `list_subagent_models`, `subagent` | `ctx.tools`, `ctx.subagents`, `ctx.systemPrompt`, `ctx.sessionProjections`, `ctx.llm for model discovery and selected-route validation` | `tool/call`, `tool/result`, `child session events through the chosen provider` | `subagent`, `subagent_fork` | The load-time `toolName` selects the delegation name (default `subagent`); `modelSelection` adds optional route fields. `modelDiscovery` defaults off and registers shared discovery on one instance per scope. Web and Desktop presets enable spawn discovery and route fields and leave `subagent_fork` route fields disabled. The Host settings service records authorization for each new top-level Session; child Sessions inherit it. Without a recorded policy, discovery and explicit selection permit only the current parent route. Every delegation returns the child's name promptly; local children accept follow-ups, while external backends report their single execution automatically. |
 | `@deepseek-ai/dsh-tool-subagent-control` | `interrupt_agent`, `list_agents`, `send_message`, `wait_agent` | `ctx.tools`, `ctx.subagents`, `ctx.agents` | `tool/call`, `tool/result`, `child session events through ctx.subagents` | - | The shared control tools discover and contact agents in the subagent tree, interrupt owned descendants, and wait for input in the caller’s inbox. Provider-bound `tool-subagent` instances supply delegation tools. |
@@ -2219,6 +2222,254 @@ Report a read-only focus profile over your persisted sessions: request count, co
 Source: [`packages/experimental/context-report/src/tools.ts`](../packages/experimental/context-report/src/tools.ts)
 
 context_report returns the corpus aggregate as JSON. The analysis is read-only: it appends no session event and declares no storage domain, so it needs no persistence-format acknowledgement, migration, or snapshot transcript.
+
+<a id="deepseek-aidsh-repetition-miner"></a>
+
+## `@deepseek-ai/dsh-repetition-miner`
+
+### `repetition_report`
+
+Mine your persisted Sessions for repeated work and report the highest-scoring patterns. This is a read-only analysis of Session logs: it appends no session event and changes no composition; its only durable writes are its own repetition_miner storage records. The deployment configures which repeated unit is mined. The default, "user-request", mines the human prompt: the prompt is normalised into a request shape (lowercased, whitespace-collapsed, absolute paths, UUIDs, dates, 8+ hexadecimal ids and bare numbers replaced by tokens, leading fillers and trailing politeness removed), near-identical shapes are clustered by token-set Jaccard similarity at 0.8, and each occurrence is paired with the tool calls between the request and the end of its turn. The alternative, "tool-sequence", mines contiguous runs of tool calls inside a turn. By default each Session is mined only after its stored watermark, so new material adds only new occurrences; `full: true` rescans every Session from zero and re-derives the records, which the result reports. A pattern is stored once it repeats, so a request or sequence seen once is not a pattern. Every row is classed `script` for a fixed command sequence, `tool` for one fixed tool call, `skill` for a stable handling shape whose content varies, and `note` for a repeated request whose handling differs every time or that ran no tool at all; `rule` names the rule that fired. Rows are ordered by `score`, an estimated payoff: more occurrences, more distinct Sessions, a longer handling, and a higher failure rate rank above a bare frequent habit, and a note ranks below the other classes. `occurrences` is reported so the frequency behind the score stays visible. A request row carries the request shape and its strongest handlings; a tool-sequence row carries the sequence itself. Failure rate is the fraction of occurrences whose turn did not complete, or null when no occurrence had a recorded turn outcome. The result carries at most `limit` rows with each text field bounded; the complete records are on disk in the repetition_miner storage domain.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "full": {
+      "type": "boolean",
+      "description": "Rescan every Session from zero and re-derive all records. Omit to mine only events after each Session watermark."
+    },
+    "klass": {
+      "type": "string",
+      "description": "Return only this artifact class: script, tool, skill, or note.",
+      "enum": [
+        "script",
+        "tool",
+        "skill",
+        "note"
+      ]
+    },
+    "minOccurrences": {
+      "type": "integer",
+      "description": "Return only patterns that occurred at least this many times."
+    },
+    "minSessions": {
+      "type": "integer",
+      "description": "Return only patterns seen in at least this many distinct Sessions."
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum pattern rows to return, from 1 to 25; defaults to 10."
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/repetition-miner/src/tools.ts`](../packages/experimental/repetition-miner/src/tools.ts)
+
+repetition_report mines only events after each Session watermark, or re-derives every pattern for `full: true`, and returns bounded rows plus the run record. The complete pattern and run records are durable in the repetition_miner domain. The tool writes only that domain: it appends no session event and changes no composition.
+
+<a id="deepseek-aidsh-candidate-store"></a>
+
+## `@deepseek-ai/dsh-candidate-store`
+
+### `candidate_store`
+
+Manage induced skills as a lifecycle: a proposal is a draft body plus evidence that no skill loader scans, promotion writes it into a skills directory the loader does scan, and stale, archived, and recalled candidates leave that directory while keeping their evidence. Promotion requires a measurement: a trial whose candidate score is not below its baseline, or a recorded human approval. Without one the store refuses with CANDIDATE_UNMEASURED rather than activating a plausible idea. A sweep marks an active candidate stale when it has not been used for the configured age and archives an already-stale one, which removes it from the loader directory but keeps its body and evidence; nothing is deleted unless the call explicitly requests deletion, and then only for an archived candidate past the deletion age whose project is not active. A recall re-enters an archived candidate as proposed, never as active, with an environment diff against the project root, command shapes, and tool versions recorded at validation; the recalled candidate must be measured again. list and show read the store, propose writes a caller-supplied body, promote activates it, sweep runs retirement, and recall re-proposes an archived match. Results are bounded; the complete records are in the candidate_store store.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "operation": {
+      "type": "string",
+      "description": "Which lifecycle operation to run.",
+      "enum": [
+        "list",
+        "show",
+        "propose",
+        "promote",
+        "sweep",
+        "recall"
+      ]
+    },
+    "candidateId": {
+      "type": "string",
+      "description": "Candidate id for show and promote."
+    },
+    "patternId": {
+      "type": "string",
+      "description": "Pattern id the candidate was induced from, for propose, and the match key for recall."
+    },
+    "klass": {
+      "type": "string",
+      "description": "Artifact class for propose. Only skill can be promoted, because activation writes a skill bundle.",
+      "enum": [
+        "skill",
+        "script",
+        "note"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "description": "Lowercase hyphenated skill name for propose; it becomes the active bundle directory."
+    },
+    "description": {
+      "type": "string",
+      "description": "One-line description for propose; it becomes the promoted skill description."
+    },
+    "whenToUse": {
+      "type": "string",
+      "description": "Optional when-to-use line for propose; it becomes the promoted skill whenToUse."
+    },
+    "body": {
+      "type": "string",
+      "description": "Complete artifact body for propose. The store never writes or edits this content itself."
+    },
+    "projectRoot": {
+      "type": "string",
+      "description": "Absolute project root the pattern occurs in."
+    },
+    "occurrences": {
+      "type": "integer",
+      "description": "Occurrences the pattern was observed with, at least 1."
+    },
+    "sessions": {
+      "type": "array",
+      "description": "Session ids holding those occurrences, at least one.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "commandShapes": {
+      "type": "array",
+      "description": "Command shapes the occurrences shared, for the recall environment diff.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional note retained with the evidence."
+    },
+    "state": {
+      "type": "string",
+      "description": "Filter list to one lifecycle state.",
+      "enum": [
+        "proposed",
+        "measured",
+        "active",
+        "stale",
+        "archived",
+        "recalled"
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "description": "Maximum candidate rows to return, from 1 to 25; defaults to 10."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Which source allows a promote: a qualifying trial result or a recorded human approval.",
+      "enum": [
+        "measured",
+        "human-approved"
+      ]
+    },
+    "trialId": {
+      "type": "string",
+      "description": "Trial identity for a measured promote; attached before promotion."
+    },
+    "suiteId": {
+      "type": "string",
+      "description": "Suite the measured promote trial ran."
+    },
+    "revisionId": {
+      "type": "string",
+      "description": "Candidate revision the measured promote trial executed."
+    },
+    "baselineScore": {
+      "type": "number",
+      "description": "Baseline score the measured promote trial compared against, from 0 to 1."
+    },
+    "candidateScore": {
+      "type": "number",
+      "description": "Score the candidate revision reached, from 0 to 1."
+    },
+    "approvedBy": {
+      "type": "string",
+      "description": "Who approved a human-approved promote; attached before promotion."
+    },
+    "approvalNote": {
+      "type": "string",
+      "description": "Optional reason retained with a human approval."
+    },
+    "deleteArchived": {
+      "type": "boolean",
+      "description": "For sweep: explicitly request deletion of archived candidates past the deletion age whose project is not active."
+    }
+  },
+  "required": [
+    "operation"
+  ]
+}
+```
+
+Source: [`packages/experimental/candidate-store/src/tools.ts`](../packages/experimental/candidate-store/src/tools.ts)
+
+candidate_store exposes an induced artifact lifecycle. A promotion is refused with CANDIDATE_UNMEASURED unless a trial result is not worse than its baseline or a human approval is recorded; a recall re-enters the archived artifact as proposed with an environment diff and no measurement. The store writes the draft body under its own root and the active skill under the configured scanned skills directory; the skill loader is what makes the active artifact visible.
+
+<a id="deepseek-aidsh-settings-tuner"></a>
+
+## `@deepseek-ai/dsh-settings-tuner`
+
+### `settings_tuner`
+
+Measure a small ladder of values for one Config field of one composition row and propose the best one. Each value is a real harness trial on the suite's evolve split, and each arm also folds its child Sessions through the context report, so a value is judged on its outcome and on its context together. Only values whose trial score is not below the current value's and whose context bytes per request are not above it are admissible; among those the lowest context wins, then the lowest token usage, then the earliest ladder position. The result carries every measured arm, the overlay YAML that would set the winner, and a reason. Nothing is applied: a person applies the overlay through the profile or plugin configuration. Every arm spends real tokens, so the call requires an explicit token budget and stops when that budget is exceeded, reporting the arms it measured instead of finishing silently.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "rowId": {
+      "type": "string",
+      "description": "Composition row id whose Config field is tuned, for example \"tool-fs\"."
+    },
+    "configPath": {
+      "type": "string",
+      "description": "Dotted path of the field inside that row's config, for example \"readMaxBytes\"."
+    },
+    "candidates": {
+      "type": "array",
+      "description": "Ordered candidate values. The current value is measured first and is never measured twice.",
+      "items": {}
+    },
+    "suitePath": {
+      "type": "string",
+      "description": "Directory holding the suite's suite.yaml and tasks/."
+    },
+    "profile": {
+      "type": "string",
+      "description": "Profile every arm child boots; omitted uses the profile the trial service is configured with."
+    },
+    "maxTokens": {
+      "type": "integer",
+      "description": "Provider tokens every arm may spend in total; the run stops launching arms once the total passes it."
+    }
+  },
+  "required": [
+    "rowId",
+    "configPath",
+    "candidates",
+    "suitePath",
+    "maxTokens"
+  ]
+}
+```
+
+Source: [`packages/experimental/settings-tuner/src/tools.ts`](../packages/experimental/settings-tuner/src/tools.ts)
+
+settings_tuner measures an ordered ladder of values for one Config field of one composition row. Every arm is a real harness trial on the evolve split, so each one spends tokens; the call requires an explicit token budget and stops launching arms once that budget is exceeded, reporting the arms it measured. An arm is admissible only when its trial score is not below the current value's and its context bytes per request are not above it. The result carries every measured arm, the overlay YAML that would set the winner, and a reason; nothing is applied.
 
 <a id="deepseek-aidsh-experimental-tool-subagent-oar"></a>
 

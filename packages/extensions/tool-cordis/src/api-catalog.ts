@@ -573,6 +573,74 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'candidateStore',
+    summary: 'Lifecycle store for induced artifacts.',
+    description: 'Lifecycle store for induced artifacts.\n\nA candidate is proposed with a caller-supplied body and evidence; the body and an `evidence.json` are written into their own directory under Config.root, and a lifecycle record is stored in the `candidate_store` domain. Nothing is visible to the model until `promote` writes `<name>/SKILL.md` into Config.activeSkillsDir, which is visible only because a `skill-filesystem` provider scans that directory. `archive` removes the file and keeps the body, and `recallRequest` proposes the archived body again with an environment diff and without a measurement, so a recall cannot skip revalidation.',
+    methods: [
+      {
+        signature: 'async propose(request: ProposeRequest): Promise<CandidateRecord>',
+        description: 'Propose a candidate from a caller-supplied body.\n\nThe draft body and its `evidence.json` are written before the record, so a failed write leaves no candidate behind. The record starts `proposed` and is invisible to the model: it lives under Config.root, never in a directory the skill loader scans.',
+        parameters: [{ name: 'request', description: 'class, name, description, body, project root, and evidence.' }],
+        returns: 'the stored candidate record.',
+        throws: ['{CandidateStoreError} `CANDIDATE_INVALID_ARGUMENT` for a malformed request, `CANDIDATE_DRAFT_FAILED` when a draft file cannot be written.'],
+      },
+      {
+        signature: 'async attachMeasurement(candidateId: string, measurement: MeasurementInput): Promise<CandidateRecord>',
+        description: 'Attach a trial result or a human approval to a candidate.\n\nThe record moves to `measured`. The measurement is stored as reported: a trial that scored below its baseline is kept and refuses promotion later, because hiding a bad result would defeat the gate. Attaching again replaces the measurement; the store\'s clock stamps the attachment time.',
+        parameters: [{ name: 'candidateId', description: 'candidate to measure.' }, { name: 'measurement', description: 'trial result or human approval.' }],
+        returns: 'the updated record.',
+        throws: ['{CandidateStoreError} `CANDIDATE_NOT_FOUND` for an unknown id, `CANDIDATE_STATE` when the candidate is already active, `CANDIDATE_INVALID_ARGUMENT` for a malformed measurement.'],
+      },
+      {
+        signature: 'async promote(candidateId: string, reason: PromotionReason): Promise<CandidateRecord>',
+        description: 'Promote a measured candidate into the active skills directory.\n\nPromotion refuses unless the attached measurement qualifies for the requested reason: a trial whose score is not below its baseline, or a recorded human approval. The `SKILL.md` is written before the record is committed, so a failed write leaves the record unchanged; when an unrelated file already occupies `<name>/SKILL.md`, or another active candidate holds the name, the promotion is refused rather than overwriting it. A candidate that is already active or stale is returned unchanged.',
+        parameters: [{ name: 'candidateId', description: 'candidate to activate.' }, { name: 'reason', description: 'which source allows activation.' }],
+        returns: 'the active record.',
+        throws: ['{CandidateStoreError} `CANDIDATE_UNMEASURED`, `CANDIDATE_MEASUREMENT_REGRESSED`, `CANDIDATE_APPROVAL_MISSING`, `CANDIDATE_CLASS_UNSUPPORTED`, `CANDIDATE_NAME_IN_USE`, `CANDIDATE_STATE`, or `CANDIDATE_ACTIVATION_FAILED`.'],
+      },
+      {
+        signature: 'async touch(candidateId: string): Promise<void>',
+        description: 'Record that a candidate was just used, moving a stale candidate back to active.\n\nThe store cannot observe a skill load itself; the consumer that loads the artifact calls this so the age-based sweep measures use rather than age. A candidate outside `active` or `stale` cannot be used.',
+        parameters: [{ name: 'candidateId', description: 'candidate that was used.' }],
+        throws: ['{CandidateStoreError} `CANDIDATE_NOT_FOUND` for an unknown id, or `CANDIDATE_STATE` when the candidate is not in the catalog.'],
+      },
+      {
+        signature: 'async sweep(now: number = Date.now(), request: SweepRequest = {}): Promise<SweepResult>',
+        description: 'Run one retirement sweep.\n\nAn active candidate of an active project whose `lastUsedAt` is older than Config.staleAfterDays becomes stale; a stale candidate past the same age is archived, which removes its `SKILL.md` and keeps its body and evidence. Two sweeps separate the flag from the removal so the stale state is observable and a person can react between them. Deletion happens only for an archived candidate older than Config.deleteAfterDays whose project is not active, and only when the request asks for it explicitly; otherwise those candidates are reported in `deleteEligible`. Every transition is committed on its own, and a failed archive or deletion is reported in `failures` without aborting the rest of the sweep.',
+        parameters: [{ name: 'now', description: 'sweep clock in Unix epoch milliseconds; defaults to the current time.' }, { name: 'request', description: 'explicit deletion request.' }],
+        returns: 'the sweep result, also stored as a run record.',
+        throws: ['{TypeError} when `now` is not a finite non-negative number.'],
+      },
+      {
+        signature: 'async recallRequest(patternId: string, current?: CurrentEnvironment): Promise<RecallRecord | undefined>',
+        description: 'Re-propose an archived candidate whose pattern recurred.\n\nThe most recently archived candidate for the pattern is diffed against the current environment; the diff is stored on the recall and becomes the revalidation brief. "Most recently archived" is the record whose durable transition sequence is highest, so a pattern with several candidates archived by one sweep resolves deterministically instead of by archive time or record id. The archived candidate is marked `recalled` and a new record starts `proposed` with the retained body and evidence, one higher `recallCount`, and no measurement, so promotion refuses until the new candidate is measured again.',
+        parameters: [{ name: 'patternId', description: 'pattern whose archived candidate should return.' }, { name: 'current', description: 'observed current environment; omitted derives it from the recorded root and the configured tool versions.' }],
+        returns: 'the stored recall, or `undefined` when the pattern has no archived candidate.',
+        throws: ['{CandidateStoreError} `CANDIDATE_BODY_UNAVAILABLE` for a missing archived body, or `CANDIDATE_RECALL_FAILED` when the recall cannot be committed.'],
+      },
+      {
+        signature: 'get(id: string): CandidateRecord | undefined',
+        description: 'Read one stored candidate.',
+        parameters: [{ name: 'id', description: 'candidate id.' }],
+        returns: 'the record, or `undefined` when the store holds none.',
+      },
+      {
+        signature: 'list(query: CandidateQuery = {}): readonly CandidateRecord[]',
+        description: 'List candidates matching a query.',
+        parameters: [{ name: 'query', description: 'state, pattern, project, and bound filters.' }],
+        returns: 'matching records, most recently created or transitioned first by their durable sequence.',
+        throws: ['{TypeError} when `limit` is not a positive safe integer.'],
+      },
+      {
+        signature: 'async readBody(candidateId: string): Promise<string>',
+        description: 'Read the draft body of one stored candidate.',
+        parameters: [{ name: 'candidateId', description: 'candidate whose body to read.' }],
+        returns: 'the draft body text.',
+        throws: ['{CandidateStoreError} `CANDIDATE_NOT_FOUND` for an unknown id, or `CANDIDATE_BODY_UNAVAILABLE` when the file cannot be read.'],
+      },
+    ],
+  },
+  {
     key: 'claudeCodeMods',
     summary: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events.',
     description: 'The bridge service: loaded mods, their hooks, and the harness listeners that raise their events. Mods join through ClaudeCodeMods.add, which defineMod calls when a mod plugin mounts. The Remote methods let a Client draw each session\'s band above the prompt and press its buttons.',
@@ -2356,6 +2424,27 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'idleMaintenance',
+    summary: 'The idle maintenance pass.',
+    description: 'The idle maintenance pass.\n\nOne `runPass` call is one pass: it serializes on the service, so two callers cannot scan the same corpus twice. A pass reaches the child only when the owner is idle and the corpus holds new material past the watermark — at least `minNewEvents` where the backend reports exact event counts — and it advances the watermark only after the child produced a summary that satisfies the protocol. A failed pass therefore retries on the next interval with the same watermark. The pass never creates or modifies an artifact: its only durable writes are its own `idle_maintenance` records and the notice it injects into the owner\'s next step.',
+    methods: [
+      {
+        signature: 'async runPass(): Promise<PassRecord>',
+        description: 'Run one pass now.\n\nSerialized on the service: a second call starts after the first settles, so two callers cannot scan the same corpus twice. The idle predicate, the material floor, and the wall clock apply exactly as they do for an automatic pass; this method is the manual trigger, so it runs whether or not the interval is enabled.',
+        parameters: [],
+        returns: 'the pass record as stored in the bounded history.',
+        throws: ['when the deployment did not configure the values a pass needs.'],
+      },
+      {
+        signature: 'async history(limit: number): Promise<PassRecord[]>',
+        description: 'Read the stored pass history, newest start first.',
+        parameters: [{ name: 'limit', description: 'how many records to return.' }],
+        returns: 'up to `limit` pass records.',
+        throws: ['{TypeError} when `limit` is not a positive safe integer.'],
+      },
+    ],
+  },
+  {
     key: 'inspector',
     summary: 'Shared Host/Client service façade over the realm\'s source publisher.',
     description: 'Shared Host/Client service façade over the realm\'s source publisher.',
@@ -3324,6 +3413,34 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'repetitionMiner',
+    summary: 'Incremental miner for repeated work in persisted Sessions.',
+    description: 'Incremental miner for repeated work in persisted Sessions.\n\nEvery run reads the selected stored logs through `ctx.sessionPersistence`, mines only the events after each Session\'s watermark, and accumulates them in the `repetition_miner` domain. Under `user-request` (the default) a human prompt becomes a normalised request shape, its turn\'s tool calls become the handling, and near-identical shapes derive into clusters. Under `tool-sequence` contiguous runs of `tool/call` inside a turn become patterns.\n\nA record is stored once it repeats, because one occurrence is not yet a repetition. A tool-sequence window that is a strict prefix of a longer stored window is not stored, because the longer window carries the information. The accumulated table is capped at Config.maxPatterns, and a run that would exceed it evicts records before writing. Those records are resident memory for as long as the domain is open, so the cap bounds the service, not only the disk. Accumulated records are written before the watermarks advance, so a failed write leaves the watermarks behind the log rather than ahead of it; a `full` run re-derives the tables from zero and repairs any residue. Queries rank by estimated payoff (`score`) rather than raw frequency.\n\nA run holds one Session at a time: each stored log is decoded, folded into the accumulators entry by entry, and released before the next log is decoded, so peak memory follows the largest single Session plus the accumulated records rather than the whole corpus.\n\nRuns are serialized: a second `mine` call starts after the first settles, so two callers cannot mine the same events twice.',
+    methods: [
+      {
+        signature: 'async mine(request: MineRequest = {}): Promise<MineResult>',
+        description: 'Mine the selected Sessions.\n\nThe default run mines only the events after each Session\'s watermark, so a second run over an unchanged corpus mines nothing. A record is recorded only after it repeats, so a sequence or request seen once is not a pattern yet and, because its events are then behind the watermark, a recurrence in a later run starts a fresh count under `tool-sequence`; request shapes keep accumulating. A `full` run ignores and replaces the accumulated tables and re-mines every selected Session from zero; it refuses a partial selection because re-deriving from a subset would drop the records of every Session the request left out. Whichever kind of run, the accumulated table never grows past Config.maxPatterns: a run that would exceed it evicts records before writing and reports the count in `prunedPatterns`. A single Session contributes at most Config.maxWindowsPerSession unseen entries to the running table; the rest are dropped and counted in `droppedWindows`.',
+        parameters: [{ name: 'request', description: 'selection, bound, and whether to re-derive from zero.' }],
+        returns: 'the run record and what it covered.',
+        throws: ['{TypeError} for an invalid bound, or for `full` combined with a partial selection.'],
+      },
+      {
+        signature: 'async patterns(request: PatternQuery = {}): Promise<PatternPage>',
+        description: 'Query the accumulated patterns of the configured source.',
+        parameters: [{ name: 'request', description: 'class, occurrence and Session floors, and an optional page bound.' }],
+        returns: 'the matching patterns ordered by score, plus the total before the bound.',
+        throws: ['{TypeError} when `limit` is not a positive safe integer.'],
+      },
+      {
+        signature: 'async runs(limit: number): Promise<RunRecord[]>',
+        description: 'List the most recent mining runs.',
+        parameters: [{ name: 'limit', description: 'how many runs to return, newest first.' }],
+        returns: 'the run records, newest start first.',
+        throws: ['{TypeError} when `limit` is not a positive safe integer.'],
+      },
+    ],
+  },
+  {
     key: 'sandbox',
     summary: 'Abstract process-sandbox service.',
     description: 'Abstract process-sandbox service. confine must return enforcing argv or fail closed at wrap or runner-execution time; silent unconfined passthrough is forbidden. Functional probes arbitrate multi-runner chains and may be skipped for a sole candidate, whose own refusal remains the fail-closed end.',
@@ -4194,6 +4311,20 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [{ name: 'signal', description: 'caller lifetime; abort terminates preparation or the native command.' }],
         returns: 'confirmation after the native opener accepts the document.',
         throws: ['RemoteError when no document exists, preparation fails, or opening fails.'],
+      },
+    ],
+  },
+  {
+    key: 'settingsTuner',
+    summary: 'Measures a Config ladder and proposes the Pareto winner.',
+    description: 'Measures a Config ladder and proposes the Pareto winner.\n\nThe service holds no state between runs: one `tune` call loads the suite, resolves the current value, runs one trial and one context fold per arm, and returns the report. Nothing is written to a profile, a composition, or a stored Session by this package; the only durable effect is the trial events `harness-trial` appends to the calling Session.',
+    methods: [
+      {
+        signature: 'async tune(request: TuneRequest): Promise<TuneReport>',
+        description: 'Measure one Config ladder and propose its Pareto winner.\n\nThe current value is always the first arm, so a value the ladder repeats is not measured twice and an arm that measures exactly like the current value cannot win. Arms run in ladder order; an arm that pushes the total spend past `budget.maxTokens` is reported and no further arm starts, which makes the run `budget-limited` and proposal-free rather than silently partial.',
+        parameters: [{ name: 'request', description: 'row, field, ladder, suite, profile, budget, and owning agent.' }],
+        returns: 'the measured arms, and the proposal and notice the winner produced.',
+        throws: ['{@link HarnessError} `SETTINGS_TUNER_INVALID_ARGUMENT` for an empty ladder, an unusable budget, or an empty config path; `SETTINGS_TUNER_UNKNOWN_ROW` when the row is not in the resolved composition; `SETTINGS_TUNER_UNKNOWN_FIELD` when the row\'s resolved config has no leaf at the path; `SETTINGS_TUNER_SESSION_MISSING` when an arm\'s child Session cannot be measured.'],
       },
     ],
   },
@@ -6846,6 +6977,34 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ButtonProps {\n    readonly label: string;\n    readonly hotkey?: string | undefined;\n    readonly disabled?: boolean | undefined;\n    readonly onPress?: (() => unknown) | undefined;\n}',
   },
   {
+    name: 'CandidateClass',
+    declaration: 'export type CandidateClass = \'skill\' | \'script\' | \'note\';',
+  },
+  {
+    name: 'CandidateEnvironment',
+    declaration: 'export interface CandidateEnvironment {\n    readonly projectRoot: string;\n    readonly commandShapes: readonly string[];\n    readonly toolVersions: Readonly<Record<string, string>>;\n}',
+  },
+  {
+    name: 'CandidateEvidence',
+    declaration: 'export interface CandidateEvidence {\n    readonly occurrences: number;\n    readonly sessions: readonly string[];\n    readonly commandShapes: readonly string[];\n    readonly toolVersions?: Readonly<Record<string, string>> | undefined;\n    readonly note?: string | undefined;\n}',
+  },
+  {
+    name: 'CandidateMeasurement',
+    declaration: 'export type CandidateMeasurement = TrialMeasurement | HumanApproval;',
+  },
+  {
+    name: 'CandidateQuery',
+    declaration: 'export interface CandidateQuery {\n    readonly state?: CandidateState | undefined;\n    readonly patternId?: string | undefined;\n    readonly projectRoot?: string | undefined;\n    readonly limit?: number | undefined;\n}',
+  },
+  {
+    name: 'CandidateRecord',
+    declaration: 'export interface CandidateRecord {\n    readonly id: string;\n    readonly patternId?: string | undefined;\n    readonly klass: CandidateClass;\n    readonly name: string;\n    readonly description: string;\n    readonly whenToUse?: string | undefined;\n    readonly state: CandidateState;\n    readonly projectRoot: string;\n    readonly bodyPath: string;\n    readonly evidence: CandidateEvidence;\n    readonly environment: CandidateEnvironment;\n    readonly measurement?: CandidateMeasurement | undefined;\n    readonly promoteReason?: PromotionReason | undefined;\n    readonly recallCount: number;\n    readonly recalledFrom?: string | undefined;\n    readonly sequence?: number | undefined;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly lastUsedAt: number;\n    readonly measuredAt?: number | undefined;\n    readonly activatedAt?: number | undefined;\n    readonly staleAt?: number | undefined;\n    readonly archivedAt?: number | undefined;\n    readonly recalledAt?: number | undefined;\n}',
+  },
+  {
+    name: 'CandidateState',
+    declaration: 'export type CandidateState = \'proposed\' | \'measured\' | \'active\' | \'stale\' | \'archived\' | \'recalled\';',
+  },
+  {
     name: 'ChangeRequestBrief',
     declaration: 'export type ChangeRequestBrief = Pick<ChangeRequestSnapshot, \'ref\' | \'url\' | \'title\' | \'state\' | \'draft\' | \'mergeability\' | \'reviewDecision\' | \'checksRollup\'>;',
   },
@@ -7032,6 +7191,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'CommandRunResult',
     declaration: 'export interface CommandRunResult {\n    text?: string;\n}',
+  },
+  {
+    name: 'CommandShapesDiff',
+    declaration: 'export interface CommandShapesDiff {\n    readonly recorded: readonly string[];\n    readonly current: readonly string[];\n}',
   },
   {
     name: 'CommandSpec',
@@ -7414,6 +7577,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CuaSystemPermissionState = {\n    platform: \'darwin\';\n    accessibility: boolean;\n    screenRecording: boolean;\n    helper: CuaPermissionProcess;\n    parent: CuaPermissionProcess;\n    launchApplication?: {\n        name: string;\n        path: string;\n        icon?: string | undefined;\n    } | undefined;\n} | {\n    platform: \'windows\';\n    sessionLocked: boolean | null;\n    captureAvailable: boolean;\n    elevated: boolean;\n    helper: Omit<CuaPermissionProcess, \'pid\'>;\n};',
   },
   {
+    name: 'CurrentEnvironment',
+    declaration: 'export interface CurrentEnvironment {\n    readonly projectRoot: string | null;\n    readonly commandShapes: readonly string[];\n    readonly toolVersions: Readonly<Record<string, string>>;\n}',
+  },
+  {
     name: 'DailyInput',
     declaration: 'export interface DailyInput {\n    readonly time: string;\n    readonly time_zone: string;\n}',
   },
@@ -7612,6 +7779,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'EnterWorktreeRequest',
     declaration: 'export interface EnterWorktreeRequest {\n    name: string;\n}',
+  },
+  {
+    name: 'EnvironmentAspect',
+    declaration: 'export type EnvironmentAspect = \'projectRoot\' | \'commandShapes\' | \'toolVersions\';',
+  },
+  {
+    name: 'EnvironmentDiff',
+    declaration: 'export interface EnvironmentDiff {\n    readonly projectRoot: ProjectRootDiff;\n    readonly commandShapes: CommandShapesDiff;\n    readonly toolVersions: readonly ToolVersionDiff[];\n    readonly changed: readonly EnvironmentAspect[];\n}',
   },
   {
     name: 'EpochHeader',
@@ -8202,6 +8377,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface HostConnectionRpc {\n    handle(channel: string, handler: ConnectionRpcHandler): () => Promise<void>;\n    intercept(channel: \'/api\', matches: ConnectionRpcEndpointMatcher, handler: ConnectionRpcHandler): () => Promise<void>;\n}',
   },
   {
+    name: 'HumanApproval',
+    declaration: 'export interface HumanApproval extends HumanApprovalInput {\n    readonly approvedAt: number;\n}',
+  },
+  {
+    name: 'HumanApprovalInput',
+    declaration: 'export interface HumanApprovalInput {\n    readonly kind: \'human-approval\';\n    readonly approvedBy: string;\n    readonly note?: string | undefined;\n}',
+  },
+  {
     name: 'ImageAttachmentLimits',
     declaration: 'export interface ImageAttachmentLimits {\n    maxImageBytes: number;\n    maxImagesPerMessage: number;\n    maxMessageImageBytes: number;\n    maxImagePixels: number;\n    maxImageDimension: number;\n    mediaTypes: readonly ImageMediaType[];\n}',
   },
@@ -8758,6 +8941,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type McpServerRegistration = Omit<EntryInput, \'enabled\'>;',
   },
   {
+    name: 'MeasurementInput',
+    declaration: 'export type MeasurementInput = TrialMeasurementInput | HumanApprovalInput;',
+  },
+  {
     name: 'Mergeability',
     declaration: 'export type Mergeability = \'mergeable\' | \'conflicting\' | \'unknown\';',
   },
@@ -8860,6 +9047,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'MessageSourceMap',
     declaration: 'export interface MessageSourceMap {\n    user: {\n        kind: \'user\';\n    };\n    model: ModelMessageSource;\n    tool: ToolMessageSource;\n    \'system-prompt\': SystemPromptMessageSource;\n}',
+  },
+  {
+    name: 'MineRequest',
+    declaration: 'export interface MineRequest {\n    readonly full?: boolean;\n    readonly sessionIds?: readonly SessionId[];\n    readonly limit?: number;\n    readonly includeSubagents?: boolean;\n}',
+  },
+  {
+    name: 'MineResult',
+    declaration: 'export interface MineResult {\n    readonly full: boolean;\n    readonly source: PatternSource;\n    readonly runId: string;\n    readonly startedAt: number;\n    readonly finishedAt: number;\n    readonly sessionsScanned: number;\n    readonly eventsScanned: number;\n    readonly newPatterns: number;\n    readonly updatedPatterns: number;\n    readonly prunedPatterns: number;\n    readonly refused: readonly RefusedSession[];\n    readonly droppedWindows: number;\n}',
   },
   {
     name: 'ModDefinition',
@@ -9106,8 +9301,48 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface PaneOpenResult {\n    id: string;\n    isPlaced: boolean;\n    reason?: string;\n}',
   },
   {
+    name: 'PassOutcome',
+    declaration: 'export type PassOutcome = \'skipped\' | \'unchanged\' | \'reported\' | \'failed\';',
+  },
+  {
+    name: 'PassRecord',
+    declaration: 'export interface PassRecord {\n    readonly id: string;\n    readonly startedAt: number;\n    readonly finishedAt: number;\n    readonly outcome: PassOutcome;\n    readonly skipReason?: PassSkipReason | undefined;\n    readonly newEvents?: number | undefined;\n    readonly unmeasuredMaterial?: boolean | undefined;\n    readonly scan?: ScanRunRecord | undefined;\n    readonly refused?: number | undefined;\n    readonly newPatterns?: number | undefined;\n    readonly failureCrossings?: number | undefined;\n    readonly notified?: boolean | undefined;\n    readonly failure?: string | undefined;\n}',
+  },
+  {
+    name: 'PassSkipReason',
+    declaration: 'export type PassSkipReason = \'agent-unknown\' | \'agent-busy\' | \'no-new-events\' | \'below-min-new-events\';',
+  },
+  {
     name: 'PatchHunk',
     declaration: 'export interface PatchHunk {\n    lineNumber: number;\n    context?: string;\n    oldLines: string[];\n    newLines: string[];\n    isEndOfFile: boolean;\n}',
+  },
+  {
+    name: 'PatternClass',
+    declaration: 'export type PatternClass = \'script\' | \'tool\' | \'skill\' | \'note\';',
+  },
+  {
+    name: 'PatternEvidence',
+    declaration: 'export interface PatternEvidence {\n    readonly sessionId: SessionId;\n    readonly seq: number;\n    readonly turn: number;\n}',
+  },
+  {
+    name: 'PatternPage',
+    declaration: 'export interface PatternPage {\n    readonly total: number;\n    readonly patterns: readonly PatternRecord[];\n}',
+  },
+  {
+    name: 'PatternQuery',
+    declaration: 'export interface PatternQuery {\n    readonly klass?: PatternClass;\n    readonly minOccurrences?: number;\n    readonly minSessions?: number;\n    readonly limit?: number;\n}',
+  },
+  {
+    name: 'PatternRecord',
+    declaration: 'export type PatternRecord = ToolSequencePatternRecord | RequestPatternRecord;',
+  },
+  {
+    name: 'PatternSource',
+    declaration: 'export type PatternSource = \'user-request\' | \'tool-sequence\';',
+  },
+  {
+    name: 'PatternStep',
+    declaration: 'export interface PatternStep {\n    readonly name: string;\n    readonly normalised: string;\n}',
   },
   {
     name: 'PeerAdmission',
@@ -9366,6 +9601,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ProjectionSnapshot {\n    asOfSeq: SessionSeqCursor;\n    values: Partial<SessionProjectionMap>;\n}',
   },
   {
+    name: 'ProjectRootDiff',
+    declaration: 'export interface ProjectRootDiff {\n    readonly recorded: string;\n    readonly current: string | null;\n}',
+  },
+  {
+    name: 'PromotionReason',
+    declaration: 'export type PromotionReason = \'measured\' | \'human-approved\';',
+  },
+  {
     name: 'PromptAssembly',
     declaration: 'export interface PromptAssembly extends PromptPresentation {\n    systemUpdates: (retry: boolean) => readonly SystemUpdate[];\n    tools: ToolSchema[];\n}',
   },
@@ -9408,6 +9651,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'PromptSubmitResult',
     declaration: 'export type PromptSubmitResult = {\n    text: string;\n    context?: readonly string[];\n    drop?: undefined;\n} | {\n    drop: string;\n    text?: undefined;\n    context?: undefined;\n};',
+  },
+  {
+    name: 'ProposeRequest',
+    declaration: 'export interface ProposeRequest {\n    readonly patternId?: string | undefined;\n    readonly klass: CandidateClass;\n    readonly name: string;\n    readonly description: string;\n    readonly whenToUse?: string | undefined;\n    readonly body: string;\n    readonly projectRoot: string;\n    readonly evidence: CandidateEvidence;\n}',
   },
   {
     name: 'ProviderRequestId',
@@ -9490,6 +9737,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ReasoningEffortId = Branded<\'ReasoningEffortId\'>;',
   },
   {
+    name: 'RecallRecord',
+    declaration: 'export interface RecallRecord {\n    readonly id: string;\n    readonly patternId: string;\n    readonly recalledCandidateId: string;\n    readonly candidateId: string;\n    readonly recallCount: number;\n    readonly recalledAt: number;\n    readonly environment: CurrentEnvironment;\n    readonly diff: EnvironmentDiff;\n    readonly brief: string;\n}',
+  },
+  {
     name: 'RecommendationDetails',
     declaration: 'export type RecommendationDetails = {\n    readonly status: \'available\';\n    readonly title: LocalizedText;\n    readonly description: LocalizedText;\n    readonly enabled: boolean;\n} | {\n    readonly status: \'refused\';\n    readonly reason: \'unknown\' | \'unavailable\' | \'not-live-root\' | \'closing\';\n};',
   },
@@ -9504,10 +9755,6 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'RedactedSecret',
     declaration: 'export interface RedactedSecret {\n    path: string[];\n    set: boolean;\n}',
-  },
-  {
-    name: 'RefusedSession',
-    declaration: 'export interface RefusedSession {\n    readonly sessionId: string;\n    readonly reason: string;\n}',
   },
   {
     name: 'Registry',
@@ -9662,8 +9909,20 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type RequestMessage = Message | RequestUserInput;',
   },
   {
+    name: 'RequestPatternRecord',
+    declaration: 'export interface RequestPatternRecord {\n    readonly source: \'user-request\';\n    readonly id: string;\n    readonly key: string;\n    readonly class: PatternClass;\n    readonly rule: RequestRule;\n    readonly occurrences: number;\n    readonly score: number;\n    readonly sessions: readonly SessionId[];\n    readonly shapes: number;\n    readonly firstSeen: number;\n    readonly lastSeen: number;\n    readonly failedOccurrences: number;\n    readonly attributedOccurrences: number;\n    readonly failureRate?: number | undefined;\n    readonly primary: RequestSolution;\n    readonly alternatives: readonly RequestSolution[];\n    readonly evidence: readonly PatternEvidence[];\n}',
+  },
+  {
+    name: 'RequestRule',
+    declaration: 'export type RequestRule = \'fixed-command\' | \'fixed-tool\' | \'stable-handling\' | \'variable-handling\' | \'no-handling\';',
+  },
+  {
     name: 'RequestRunOutcome',
     declaration: 'export type RequestRunOutcome = \'approved\' | \'completed\' | \'rejected\' | \'cancelled\' | \'failed\';',
+  },
+  {
+    name: 'RequestSolution',
+    declaration: 'export interface RequestSolution {\n    readonly id: string;\n    readonly names: string;\n    readonly steps: readonly PatternStep[];\n    readonly occurrences: number;\n}',
   },
   {
     name: 'RequestUserInput',
@@ -9754,6 +10013,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface RunnerFailureRule {\n    allowedExitCodes?: readonly number[];\n    fatalSignatures: readonly string[];\n    informationalLines?: readonly string[];\n}',
   },
   {
+    name: 'RunRecord',
+    declaration: 'export interface RunRecord {\n    readonly startedAt: number;\n    readonly finishedAt: number;\n    readonly source: PatternSource;\n    readonly sessionsScanned: number;\n    readonly eventsScanned: number;\n    readonly newPatterns: number;\n    readonly updatedPatterns: number;\n    readonly prunedPatterns: number;\n}',
+  },
+  {
     name: 'SandboxEnforcement',
     declaration: 'export type SandboxEnforcement = \'full\' | \'partial\';',
   },
@@ -9788,6 +10051,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'SaveTextSpill',
     declaration: 'export interface SaveTextSpill {\n    owner: SpillOwner;\n    source: SpillSource;\n    suggestedName: string;\n    content: string;\n}',
+  },
+  {
+    name: 'ScanRunRecord',
+    declaration: 'export interface ScanRunRecord {\n    readonly startedAt: number;\n    readonly finishedAt: number;\n    readonly sessionsScanned: number;\n    readonly eventsScanned: number;\n    readonly newPatterns: number;\n    readonly updatedPatterns: number;\n    readonly prunedPatterns: number;\n}',
   },
   {
     name: 'ScheduleCatalogEntry',
@@ -11146,6 +11413,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface SurfaceSnapshot {\n    readonly generation: number;\n    readonly tree: readonly SerializedNode[] | null;\n}',
   },
   {
+    name: 'SweepFailure',
+    declaration: 'export interface SweepFailure {\n    readonly candidateId: string;\n    readonly operation: \'archive\' | \'delete\';\n    readonly reason: string;\n}',
+  },
+  {
+    name: 'SweepRecord',
+    declaration: 'export interface SweepRecord {\n    readonly sweptAt: number;\n    readonly markedStale: readonly string[];\n    readonly archived: readonly string[];\n    readonly deleted: readonly string[];\n    readonly deleteEligible: readonly string[];\n    readonly failures: readonly SweepFailure[];\n}',
+  },
+  {
+    name: 'SweepRequest',
+    declaration: 'export interface SweepRequest {\n    readonly deleteArchived?: boolean;\n}',
+  },
+  {
+    name: 'SweepResult',
+    declaration: 'export interface SweepResult extends SweepRecord {\n    readonly sweepId: string;\n}',
+  },
+  {
     name: 'SyncedConfig',
     declaration: 'export type SyncedConfig<C> = {\n    readonly [K in keyof C as NonNullable<C[K]> extends Volatile<unknown> ? K : never]-?: NonNullable<C[K]> extends Volatile<infer V> ? SyncedConfigRef<V | undefined> : never;\n};',
   },
@@ -11526,6 +11809,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ToolSchema {\n    deferLoading?: true;\n    name: string;\n    description: string;\n    parameters: Record<string, unknown>;\n}',
   },
   {
+    name: 'ToolSequencePatternRecord',
+    declaration: 'export interface ToolSequencePatternRecord {\n    readonly source: \'tool-sequence\';\n    readonly id: string;\n    readonly key: string;\n    readonly class: PatternClass;\n    readonly rule: ToolSequenceRule;\n    readonly ambiguity?: \'rules\' | undefined;\n    readonly steps: readonly PatternStep[];\n    readonly occurrences: number;\n    readonly score: number;\n    readonly sessions: readonly SessionId[];\n    readonly turns: number;\n    readonly firstSeen: number;\n    readonly lastSeen: number;\n    readonly failedOccurrences: number;\n    readonly attributedOccurrences: number;\n    readonly failureRate?: number | undefined;\n    readonly evidence: readonly PatternEvidence[];\n}',
+  },
+  {
+    name: 'ToolSequenceRule',
+    declaration: 'export type ToolSequenceRule = \'all-shell\' | \'judgement-step\' | \'single-step\';',
+  },
+  {
     name: 'ToolSpec',
     declaration: 'export interface ToolSpec {\n    name: string;\n    description: string;\n    inputSchema?: Record<string, unknown>;\n}',
   },
@@ -11548,6 +11839,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ToolUseSummary',
     declaration: 'export interface ToolUseSummary {\n    tool_use_id: string;\n    tool: string;\n    input: Record<string, unknown>;\n}',
+  },
+  {
+    name: 'ToolVersionDiff',
+    declaration: 'export interface ToolVersionDiff {\n    readonly name: string;\n    readonly recorded: string | null;\n    readonly current: string | null;\n}',
   },
   {
     name: 'Transcript',
@@ -11574,6 +11869,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type TrialId = Branded<\'TrialId\'>;',
   },
   {
+    name: 'TrialMeasurement',
+    declaration: 'export interface TrialMeasurement extends TrialMeasurementInput {\n    readonly measuredAt: number;\n}',
+  },
+  {
+    name: 'TrialMeasurementInput',
+    declaration: 'export interface TrialMeasurementInput {\n    readonly kind: \'trial\';\n    readonly trialId: string;\n    readonly suiteId: string;\n    readonly revisionId: string;\n    readonly baselineScore: number;\n    readonly candidateScore: number;\n}',
+  },
+  {
     name: 'TrialRequest',
     declaration: 'export interface TrialRequest {\n    readonly suite: HarnessSuite;\n    readonly split: SuiteSplit;\n    readonly which: \'evolve\' | \'heldOut\';\n    readonly taskIds?: readonly TaskId[];\n    readonly revision: MaterializedRevision;\n    readonly profile: string;\n    readonly rolloutsPerTask?: number;\n    readonly session: Session;\n    readonly signal?: AbortSignal;\n}',
   },
@@ -11588,6 +11891,34 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'TrialUsage',
     declaration: 'export interface TrialUsage {\n    readonly inputTokens: number;\n    readonly outputTokens: number;\n    readonly totalTokens: number;\n}',
+  },
+  {
+    name: 'TuneArm',
+    declaration: 'export interface TuneArm {\n    readonly value: JsonValue;\n    readonly isCurrent: boolean;\n    readonly trialId: TrialId;\n    readonly revisionId: RevisionId;\n    readonly overlayYaml: string;\n    readonly score: number;\n    readonly totalTokens: number;\n    readonly contextBytesPerRequest: number;\n    readonly contextRequests: number;\n    readonly admissible: boolean;\n}',
+  },
+  {
+    name: 'TuneBudget',
+    declaration: 'export interface TuneBudget {\n    readonly maxTokens: number;\n}',
+  },
+  {
+    name: 'TuneNotice',
+    declaration: 'export type TuneNotice = \'emitted\' | \'not-needed\' | \'failed\';',
+  },
+  {
+    name: 'TuneProposal',
+    declaration: 'export interface TuneProposal {\n    readonly rowId: string;\n    readonly configPath: string;\n    readonly value: JsonValue;\n    readonly overlayYaml: string;\n    readonly reason: string;\n}',
+  },
+  {
+    name: 'TuneReport',
+    declaration: 'export interface TuneReport {\n    readonly status: TuneStatus;\n    readonly rowId: string;\n    readonly configPath: string;\n    readonly current: JsonValue;\n    readonly arms: readonly TuneArm[];\n    readonly winner: TuneArm | undefined;\n    readonly proposal: TuneProposal | undefined;\n    readonly maxTokens: number;\n    readonly spentTokens: number;\n    readonly notice: TuneNotice;\n}',
+  },
+  {
+    name: 'TuneRequest',
+    declaration: 'export interface TuneRequest {\n    readonly rowId: string;\n    readonly configPath: string;\n    readonly candidates: readonly JsonValue[];\n    readonly suitePath: string;\n    readonly profile: string;\n    readonly budget: TuneBudget;\n    readonly agent: Agent;\n    readonly signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'TuneStatus',
+    declaration: 'export type TuneStatus = \'tuned\' | \'budget-limited\';',
   },
   {
     name: 'TurnBoundaryProjection',

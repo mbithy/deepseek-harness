@@ -220,6 +220,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-candidate-store` | yes | Lifecycle store for induced artifacts: measured promotion into a scanned skills directory, age-based stale and archive transitions, deletion on request, and recall with an environment diff |
 | `@deepseek-ai/dsh-context-report` | no | Read-only focus profiles over persisted Sessions and the model-facing context_report tool |
 | `@deepseek-ai/dsh-cua` | no | Shared Computer Use application objects, authorization, and logged tool execution |
 | `@deepseek-ai/dsh-cua-macos` | yes | macOS native provider for shared Computer Use application and window objects |
@@ -255,6 +256,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepseek-ai/dsh-harness-suite` | no | Loads a harness task suite from disk and computes its deterministic evolve/held-out split |
 | `@deepseek-ai/dsh-hooks-claude-code` | yes | Bridge plugin: run a Claude Code hooks.json / settings hook config on the DeepSeek Harness interception seams |
 | `@deepseek-ai/dsh-hooks-codex` | yes | Bridge plugin: run a Codex hooks.json hook config on the DeepSeek Harness interception seams |
+| `@deepseek-ai/dsh-idle-maintenance` | yes | Scheduler-driven idle maintenance pass: free watermark change detection, an out-of-process repetition scan, and a bounded change notice |
+| `@deepseek-ai/dsh-repetition-miner` | yes | Incremental, read-only mining of repeated tool-call sequences in persisted Sessions, with an artifact class per pattern and the model-facing repetition_report tool |
 | `@deepseek-ai/dsh-session-title-all-prompts-llm` | yes | All-user-messages LLM provider plugin for DeepSeek Harness session titles |
 | `@deepseek-ai/dsh-skill-badge` | no | Bundled dsh badge skill provider for DeepSeek Harness |
 | `@deepseek-ai/dsh-terminal-panel` | yes | Persistent Agent terminals shown in the Web sidebar, plus read-only access to the user's terminals |

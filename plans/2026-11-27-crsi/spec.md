@@ -61,7 +61,7 @@ Terms used by every plan. Each has exactly one meaning.
 | **Observation** | What the trial actually did to those tasks, derived from per-task results, never written by a model. |
 | **Frozen row** | A composition row no candidate may change. Security invariant, not policy. |
 
-The paper's "harness" is DSH's **composition**. The paper's "SIM entry" is a **problem** with its **attempts**. The paper's `carried_from` is an ordinary **provenance** field.
+The paper's "harness" is DSH's **composition**. The paper's "SIM entry" is a **problem** with its **attempts**. The paper's `carried_from` becomes an ordinary set of context fields.
 
 ## 3. Seam: harness suite
 
@@ -405,7 +405,7 @@ export interface Problem {
   readonly resolvedBy: AttemptId | undefined
 }
 
-export interface AttemptProvenance {
+export interface AttemptContext {
   readonly campaignId: CampaignId | undefined
   readonly round: number
   readonly suiteId: SuiteId
@@ -433,7 +433,7 @@ export interface ObservedOutcome {
 export interface Attempt {
   readonly id: AttemptId
   readonly problemId: ProblemId
-  readonly provenance: AttemptProvenance
+  readonly context: AttemptContext
   readonly rationale: string
   readonly overlay: CandidateOverlay
   readonly revisionId: RevisionId
@@ -471,7 +471,7 @@ export interface RecordPredictionRequest {
   readonly overlay: CandidateOverlay
   readonly revisionId: RevisionId
   readonly prediction: readonly TaskId[]
-  readonly provenance: AttemptProvenance
+  readonly context: AttemptContext
 }
 
 /**

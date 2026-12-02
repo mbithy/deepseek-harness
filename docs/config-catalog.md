@@ -508,6 +508,60 @@ export type Config = LocalConfig
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-bash-sandbox -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-candidate-store -->
+<a id="deepseek-aidsh-candidate-store"></a>
+
+## `@deepseek-ai/dsh-candidate-store`
+
+- `inject`: `storageDomain` · `fs`
+- `source`: [`packages/experimental/candidate-store/src/index.ts:108`](../packages/experimental/candidate-store/src/index.ts)
+
+```ts config-catalog
+/**
+ * Configuration for the candidate store.
+ *
+ * The body root and the active skills directory are deployment choices, not
+ * defaults: the store must write drafts where no loader scans them and activate
+ * into the directory a `skill-filesystem` provider is configured with. The two
+ * ages bound the automatic retirement, and `activeProjectRoots` is the
+ * deployment's declaration of which projects are currently in use, because the
+ * store cannot infer that from a directory.
+ */
+export interface Config {
+  /**
+   * Absolute root for draft bodies and evidence, one directory per candidate.
+   * Required: a missing root would silently place drafts in the process
+   * directory.
+   */
+  root: string
+  /**
+   * Absolute skills directory a `skill-filesystem` provider scans. An active
+   * candidate is written as `<name>/SKILL.md` here. Required: activation without
+   * a scanned directory would make the artifact invisible while claiming it is
+   * in the catalog.
+   */
+  activeSkillsDir: string
+  /** Days without use before an active candidate is marked stale; defaults to 30. */
+  staleAfterDays?: number
+  /** Days without use before an archived candidate is eligible for deletion; defaults to 365. */
+  deleteAfterDays?: number
+  /**
+   * Absolute project roots the deployment currently uses. Only a candidate of
+   * an active project is swept from active to stale to archived; a candidate
+   * whose project is not listed is left in place. Omitted means no project is
+   * active.
+   */
+  activeProjectRoots?: string[]
+  /**
+   * Tool versions this deployment currently runs, by tool name. Merged over the
+   * versions a proposal recorded; a recall diffs the recorded versions against
+   * this map and reports every drift.
+   */
+  toolVersions?: Record<string, string>
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-candidate-store -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-cli-account -->
 <a id="deepseek-aidsh-cli-account"></a>
 
@@ -2207,6 +2261,68 @@ export interface TlsConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-host-webserver -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-idle-maintenance -->
+<a id="deepseek-aidsh-idle-maintenance"></a>
+
+## `@deepseek-ai/dsh-idle-maintenance`
+
+- `inject`: `agents` · `sessionPersistence` · `storageDomain` · `subprocess`
+- `source`: [`packages/experimental/idle-maintenance/src/index.ts:74`](../packages/experimental/idle-maintenance/src/index.ts)
+
+```ts config-catalog
+/**
+ * Configuration for the idle maintenance pass.
+ *
+ * The pass is off by default: an experimental capability must be selected
+ * explicitly. Turning it on requires the three deployment values the pass
+ * cannot infer — the agent that owns it, and the roots its child process reads
+ * and writes — so a half-configured pass fails at load instead of silently
+ * idling.
+ */
+export interface Config {
+  /** Whether the interval timer runs passes; defaults to `false`. */
+  enabled?: boolean
+  /** Interval between automatic passes in milliseconds; defaults to 900000. */
+  intervalMs?: number
+  /**
+   * Stored events a pass needs before it scans; defaults to 200. A pass whose
+   * corpus holds fewer new events stops after the listing, so quiet periods
+   * cost nothing.
+   */
+  minNewEvents?: number
+  /**
+   * Wall clock one child scan may consume before the provider terminates it;
+   * defaults to 120000. A pass that exceeds it is reported as failed.
+   */
+  maxWallClockMs?: number
+  /**
+   * Session id of the agent that owns the pass. Its live `Agent.status` is the
+   * idle predicate, and it receives the change notice. Required when
+   * {@link Config.enabled} is true.
+   */
+  agent?: string
+  /**
+   * Directory the JSONL persistence backend stores Sessions under; the child
+   * mounts that backend over it. Required when {@link Config.enabled} is true.
+   */
+  sessionsRoot?: string
+  /**
+   * Directory the JSON storage backend holds the miner's domain under; the
+   * child mounts that backend over it. Required when {@link Config.enabled} is true.
+   */
+  storageRoot?: string
+  /**
+   * Complete child argument vector, replacing the default
+   * `[node, <package>/lib/types/scan-child.js]`; the pass appends
+   * `--sessions-root` and `--storage-root`. Omit to run the packaged child, and
+   * set it only for a deployment whose backends need a different child program
+   * that prints the same summary.
+   */
+  scanArgv?: string[]
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-idle-maintenance -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-jobs-local -->
 <a id="deepseek-aidsh-jobs-local"></a>
 
@@ -3329,6 +3445,65 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-repeat-tool-reminder -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-repetition-miner -->
+<a id="deepseek-aidsh-repetition-miner"></a>
+
+## `@deepseek-ai/dsh-repetition-miner`
+
+- `inject`: `sessionPersistence` · `storageDomain`
+- `source`: [`packages/experimental/repetition-miner/src/index.ts:88`](../packages/experimental/repetition-miner/src/index.ts)
+
+```ts config-catalog
+/**
+ * Configuration for the repetition miner.
+ *
+ * `source` selects the repeated unit. A stored record is resident memory for as
+ * long as the domain is open, so the accumulated table is capped. A full scan
+ * that would exceed the cap evicts records before writing, and the run reports
+ * how many it evicted. The entries a scan accumulates are also bounded per
+ * Session, because one long Session can otherwise add an unbounded number of
+ * distinct entries to the running table before any of them is stored.
+ */
+export interface Config {
+  /**
+   * Repeated unit to mine: `user-request` (the default) mines the human prompt
+   * and pairs it with the tool calls that answered it; `tool-sequence` mines
+   * contiguous tool calls inside a turn.
+   */
+  source?: PatternSource
+  /**
+   * Maximum accumulated records; omission defaults to 20000. Under
+   * `tool-sequence` this caps stored patterns; under `user-request` it caps the
+   * request shapes the clusters derive from, so clusters never outnumber them.
+   */
+  maxPatterns?: number
+  /**
+   * Eviction order once the table would exceed {@link Config.maxPatterns}.
+   * `true` (the default) evicts the lowest-scoring records, `note` before
+   * anything else; `false` evicts the least recently seen records, for a
+   * deployment that would rather retain current work than the highest rank.
+   */
+  pruneLowestScore?: boolean
+  /**
+   * Maximum distinct entries one Session may add to the running table; omission
+   * defaults to 50000. A Session that produces more is mined only up to the cap:
+   * its further unseen entries are dropped and the run reports the count in
+   * `droppedWindows`, so one pathological log cannot grow the scan without
+   * bound.
+   */
+  maxWindowsPerSession?: number
+}
+
+/**
+ * What the miner treats as the repeated unit.
+ *
+ * `user-request` mines the human prompt and pairs it with the tool calls that
+ * answered it; `tool-sequence` mines contiguous tool calls inside a turn.
+ */
+export type PatternSource = 'user-request' | 'tool-sequence'
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-repetition-miner -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-sandbox-local -->
 <a id="deepseek-aidsh-sandbox-local"></a>
@@ -5814,6 +5989,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-session-snapshot` | — | [`packages/test-support/session-snapshot/src/index.ts`](../packages/test-support/session-snapshot/src/index.ts) |
 | `@deepseek-ai/dsh-session-telemetry` | — | [`packages/session/session-telemetry/src/index.ts`](../packages/session/session-telemetry/src/index.ts) |
 | `@deepseek-ai/dsh-session-title-llm` | — | [`packages/session/session-title-llm/src/index.ts`](../packages/session/session-title-llm/src/index.ts) |
+| `@deepseek-ai/dsh-settings-tuner` | — | [`packages/experimental/settings-tuner/src/index.ts`](../packages/experimental/settings-tuner/src/index.ts) |
 | `@deepseek-ai/dsh-ssh-helper-runtime` | — | [`packages/ssh/ssh-helper-runtime/src/index.ts`](../packages/ssh/ssh-helper-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-timeout` | — | [`packages/util/timeout/src/index.ts`](../packages/util/timeout/src/index.ts) |
 | `@deepseek-ai/dsh-tool-testkit` | — | [`packages/test-support/tool-testkit/src/index.ts`](../packages/test-support/tool-testkit/src/index.ts) |

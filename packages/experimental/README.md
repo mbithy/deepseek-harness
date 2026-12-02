@@ -38,6 +38,9 @@ Promotion requires a named product role, documented public behavior and limitati
 |---|---|---|
 | [`tool-session-query`](tool-session-query/README.md) | Workspace-authorized model session search, trace, and event reads | — |
 | [`context-report`](context-report/README.md) | Read-only focus profiles over persisted Sessions and the `context_report` tool | `ctx.contextReport` |
+| [`repetition-miner`](repetition-miner/README.md) | Read-only mining of repeated human requests and tool sequences in persisted Sessions, with an artifact class per pattern and the `repetition_report` tool | `ctx.repetitionMiner` |
+| [`candidate-store`](candidate-store/README.md) | Induced-artifact lifecycle: measured promotion into a scanned skills directory, evidence-preserving retirement, and recall with an environment diff | `ctx.candidateStore` |
+| [`idle-maintenance`](idle-maintenance/README.md) | Scheduler-driven idle pass: free watermark change detection, an out-of-process repetition scan, and one bounded change notice | `ctx.idleMaintenance` |
 | [`harness-suite`](harness-suite/README.md) | Task-suite loading and a deterministic evolve/held-out split | `ctx.harnessSuite` |
 | [harness-trial](harness-trial/README.md) | Measured harness trials: candidate overlays, isolated child runs, and world verdicts | `ctx.harnessTrial` |
 | [harness-improvement-bundle](harness-improvement-bundle/README.md) | Default-off bundle mounting the harness suite, trial, and `harness_trial` tool | — |
@@ -112,6 +115,8 @@ Promotion requires a named product role, documented public behavior and limitati
 - [Computer use](../../docs/subsystems/computer-use.md) — desktop provider choices.
 - [Browser use](../../docs/subsystems/browser-use.md) — browser provider choices and Session ownership.
 - [Agent Teams subsystem](../../docs/subsystems/agent-team.md) — durable Team types and the `ctx.agentTeams` service API.
+- [Candidate store](../../docs/subsystems/candidate-store.md) — the induced-artifact lifecycle, its promotion gate, and its recall.
+- [Idle maintenance](../../docs/subsystems/idle-maintenance.md) — the free change check, the scan child, and the change notice.
 - [Experimental subtree rules](AGENTS.md) — what experimental status does and does not relax.
 
 -----

@@ -55,11 +55,29 @@ export function resolveOxlintInvocation(
     return { args: resolvedArgs, env: { ...env } }
   }
   if (!explicit && env.CI === 'true') return { args: resolvedArgs, env: { ...env } }
-  const threads = explicit ? raw : String(defaultParallelism(env, cpus))
+  const threads = explicit ? raw : String(localOxlintThreads(defaultParallelism(env, cpus)))
   return {
     args: [...resolvedArgs, `--threads=${threads}`],
     env: { ...env, GOMAXPROCS: threads },
   }
+}
+
+/**
+ * Share of the local worker budget an Oxlint run may occupy.
+ *
+ * A local lint competes with the editor, the harness itself, and whatever else the workstation is doing, so it
+ * takes {@link LOCAL_OXLINT_UTILIZATION} of the budget rather than all of it. The budget is already capped by
+ * [the shared default](./parallelism.ts); this leaves the remainder idle on purpose.
+ */
+export const LOCAL_OXLINT_UTILIZATION = 0.7
+
+/**
+ * Resolve the thread count for one local Oxlint run.
+ * @param budget - Worker budget from {@link defaultParallelism}.
+ * @returns `budget` scaled by {@link LOCAL_OXLINT_UTILIZATION}, rounded, at least one.
+ */
+export function localOxlintThreads(budget: number): number {
+  return Math.max(1, Math.round(budget * LOCAL_OXLINT_UTILIZATION))
 }
 
 function completeFrom(result: { readonly signal: NodeJS.Signals | null; readonly status: number | null }): void {

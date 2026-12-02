@@ -1,0 +1,85 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/candidate-store/README.md
+/:
+  en: 7975b4c358443685
+  zh: a2eee6194765811b
+/deepseek-ai-dsh-candidate-store:
+  en: 4c9f5c4592ef4257
+  zh: 6e2c1eed39767469
+/deepseek-ai-dsh-candidate-store/summary:
+  en: c1ff7b581ee5f684
+  zh: 9119b35f9b9b04dc
+/deepseek-ai-dsh-candidate-store/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-candidate-store/use-this-package:
+  en: 40aca4d7823eec05
+  zh: 55c68ab9b2c315d8
+/deepseek-ai-dsh-candidate-store/use-this-package/configuration:
+  en: b1b2e706b71c5217
+  zh: b5ddb7386016b4d7
+/deepseek-ai-dsh-candidate-store/use-this-package/service-api:
+  en: e269c2df693db0c5
+  zh: 10d32ff6d610860c
+/deepseek-ai-dsh-candidate-store/use-this-package/lifecycle:
+  en: 40d0fd108ab830de
+  zh: 309c610c83a851be
+/deepseek-ai-dsh-candidate-store/use-this-package/recency:
+  en: 08ac50f2f5451542
+  zh: ce22d90aa8e1c4e3
+/deepseek-ai-dsh-candidate-store/use-this-package/promotion:
+  en: 1ddfa58679772e55
+  zh: f3e9c8aeb5257b7e
+/deepseek-ai-dsh-candidate-store/use-this-package/recall:
+  en: 0b72049aaa508b9f
+  zh: d9f9194bf1d5e6e2
+/deepseek-ai-dsh-candidate-store/use-this-package/error-handling:
+  en: 452313bed0ddae05
+  zh: 428ef9f95d994aed
+/deepseek-ai-dsh-candidate-store/understand-the-implementation:
+  en: cabe8da198b24001
+  zh: 1b95bdb9967fd0ef
+/deepseek-ai-dsh-candidate-store/understand-the-implementation/write-ordering:
+  en: 150e5ee3e548df2e
+  zh: e9281c6f2bae87a6
+/deepseek-ai-dsh-candidate-store/understand-the-implementation/recall-as-one-operation:
+  en: 6b31f27d09f719a5
+  zh: e5032f6b3843b416
+/deepseek-ai-dsh-candidate-store/understand-the-implementation/name-ownership:
+  en: 2f2fdc1ad5398762
+  zh: fe729e168173fe99
+/deepseek-ai-dsh-candidate-store/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-schema:
+  en: 79c57c34698ed49d
+  zh: 462eae1810d93ac6
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-schema/what-the-model-sees:
+  en: 96477806096be3b9
+  zh: 93e5aa3244a78d5f
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-schema/token-effect:
+  en: 1646391cba21bd84
+  zh: 4fab54fdea2cacc3
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-schema/kv-cache-effect:
+  en: bbb678b215029bbd
+  zh: c1fb5f9b1e7ca920
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-result:
+  en: 2748bd5192068fcb
+  zh: cb4534a957b11aed
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-result/what-the-model-sees:
+  en: 1e2ed77b95981de7
+  zh: 5ea7e65175d5251b
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-result/token-effect:
+  en: ef3601b0670d8d42
+  zh: ff108307b00c8f47
+/deepseek-ai-dsh-candidate-store/model-experience/candidate-store-tool-result/kv-cache-effect:
+  en: 00655dbcd9ad2846
+  zh: 9f6950e0d62e7d48
+/deepseek-ai-dsh-candidate-store/known-limitations-and-deferred-work:
+  en: 7d0b84269006ad14
+  zh: 0295413fed603ae9
+/deepseek-ai-dsh-candidate-store/known-limitations-and-deferred-work/dev-note:
+  en: b9224cff7167fbfe
+  zh: e9348aa848eaa8c0

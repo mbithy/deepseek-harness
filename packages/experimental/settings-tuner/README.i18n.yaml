@@ -1,0 +1,94 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/settings-tuner/README.md
+/:
+  en: 74be9ab5844dc2a8
+  zh: 8e15eed21c96ecae
+/deepseek-ai-dsh-settings-tuner:
+  en: 562357b81539702d
+  zh: 109db405ae7c0ee0
+/deepseek-ai-dsh-settings-tuner/summary:
+  en: 2aa7d0f6823512d2
+  zh: b77b2cad93b62a77
+/deepseek-ai-dsh-settings-tuner/table-of-contents:
+  en: 3460b3e585e0c020
+  zh: 85555dd6e2737989
+/deepseek-ai-dsh-settings-tuner/use-this-package:
+  en: 13441d1289b60853
+  zh: 145b19da2a344fa1
+/deepseek-ai-dsh-settings-tuner/use-this-package/configuration:
+  en: cf8e7980c3fd4aa5
+  zh: 6fa086a7dd313eb1
+/deepseek-ai-dsh-settings-tuner/use-this-package/service-api:
+  en: 1950b7954ab89d0d
+  zh: c258fe8f1c3adda5
+/deepseek-ai-dsh-settings-tuner/use-this-package/cost:
+  en: 4dfc86daab93e99c
+  zh: a1380f598e465d82
+/deepseek-ai-dsh-settings-tuner/use-this-package/refusals:
+  en: 1f18ad7c0a803a01
+  zh: f6bde0adbf813c34
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation:
+  en: 78ddb6a7b0b47228
+  zh: ed1bc2a965a7af18
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation/one-field-per-arm:
+  en: a9f226a426165ed1
+  zh: 4d7d79e8e1fc768e
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation/the-pareto-rule:
+  en: e18aba332e70bc39
+  zh: 9814c6217e06a6f4
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation/the-budget:
+  en: da05729cc03c341e
+  zh: 40d6acbe213951de
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation/the-context-measurement:
+  en: e0c9ce6b5f86da12
+  zh: 30ffcc34be973694
+/deepseek-ai-dsh-settings-tuner/understand-the-implementation/the-notice:
+  en: d98453816ef5f153
+  zh: 4c36306303de8007
+/deepseek-ai-dsh-settings-tuner/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-schema:
+  en: 37874d5c3e35f5d5
+  zh: 904ab78c1dd68663
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-schema/what-the-model-sees:
+  en: e9911fc04f15380c
+  zh: cfe680d639afece7
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-schema/token-effect:
+  en: 4e3d922246fc5a04
+  zh: de136353f0d6aa51
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-schema/kv-cache-effect:
+  en: bbb678b215029bbd
+  zh: 6125abbe45c41236
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-result:
+  en: aa52d61b208314f6
+  zh: e9d274aa29bc857a
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-result/what-the-model-sees:
+  en: 39f34602e5e9c70f
+  zh: be47014969e502ae
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-result/token-effect:
+  en: 800b8e4807d8002e
+  zh: 302ee57648e6fc1d
+/deepseek-ai-dsh-settings-tuner/model-experience/settings-tuner-tool-result/kv-cache-effect:
+  en: 00655dbcd9ad2846
+  zh: 273f667f8668483c
+/deepseek-ai-dsh-settings-tuner/model-experience/the-settings-tuner-notice:
+  en: e24a29d0b6dd48ec
+  zh: 2d90feb64eedb46f
+/deepseek-ai-dsh-settings-tuner/model-experience/the-settings-tuner-notice/what-the-model-sees:
+  en: 013bdc8098981245
+  zh: 41dd420db948d662
+/deepseek-ai-dsh-settings-tuner/model-experience/the-settings-tuner-notice/token-effect:
+  en: 85f3a006fdb37a21
+  zh: 71ac320d05e30f2f
+/deepseek-ai-dsh-settings-tuner/model-experience/the-settings-tuner-notice/kv-cache-effect:
+  en: b59d6468169f51b1
+  zh: bd30fdb445f99fc9
+/deepseek-ai-dsh-settings-tuner/known-limitations-and-deferred-work:
+  en: 481db8c7481d76ff
+  zh: 4a960a3cc423e69a
+/deepseek-ai-dsh-settings-tuner/known-limitations-and-deferred-work/dev-note:
+  en: fd2b8a9b0c3a53ea
+  zh: 7a1de796a1880118

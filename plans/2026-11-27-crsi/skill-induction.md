@@ -31,6 +31,29 @@ Induct into the weakest artifact that captures the repetition. Do not default to
 
 A skill is the artifact of last resort, chosen when the repeating thing is a decision rather than a command.
 
+## 3a. Mine the demand side, not the supply side
+
+The first real run mined tool calls and the top twenty came back as shell one-liners, polling and setup preambles. That is not a defect in the ranking. It is the wrong input.
+
+A person who already turns repeated actions into tools and skills by hand has a curated supply side. Mining tool calls therefore reports churn in machinery the user is managing anyway, and the fact that `list_agents` ran 109 times says something about one agent's polling habit, not about work worth capturing.
+
+**The repeated thing worth capturing is what the user asks for.** The request is the demand side, and a request that recurs is the evidence that a capability is missing, not the sequence of calls it happened to produce.
+
+So the miner's primary input becomes the human prompt: `user/message` whose `source.kind === 'user'`. Tool calls are kept only as the *answer* to a request, so the record can say how a repeated request was handled, never as the unit of repetition.
+
+This changes the classification:
+
+| What repeats | Artifact |
+|---|---|
+| A request, with a stable handling shape | **skill** — the how-to for that request |
+| A request whose handling is a fixed tool or command sequence | **tool or script** — the automation |
+| A request that recurs but is handled differently each time | **note** — a checklist candidate, not an artifact |
+| A request seen once | nothing |
+
+The valuable signal is the **pair**: request shape to solution shape. That pair is exactly what a skill encodes, and it is invisible when the miner counts tool calls.
+
+Dropping tool calls as the unit also makes the miner cheaper: human prompts are a small fraction of events, so both the scan time and the peak memory fall for the same reason the pattern table shrank when prefix windows were suppressed.
+
 ## 4. The promotion gate
 
 An induced artifact is created only when all four hold:
@@ -69,7 +92,7 @@ observed -> candidate -> trials -> active -> (stale) -> archived -> (recalled) -
 - **Recalled**: an archived artifact is proposed again. It must **re-enter as a candidate and re-earn activation through the same gate**, because the conditions that made it correct have had time to change: the tool version, the project layout, the command flags, the surrounding conventions. A recall is evidence that the *shape* of the work recurred, never evidence that the artifact still works.
 - **Deleted**: only when the underlying action has not recurred for a long horizon (default 365 days) and no project that used it remains active.
 
-The point of the distinction is that recall is cheap and revalidation is not, so an archive is a hypothesis with a provenance, not a trusted asset. `staleAfterDays` governs the move out of the catalog; a separate `revalidateOnRecall` rule refuses a direct reactivation, so a recall path cannot skip the trial that a first-time candidate would face.
+The point of the distinction is that recall is cheap and revalidation is not, so an archive is a hypothesis carrying the environment it was validated in, not a trusted asset. `staleAfterDays` governs the move out of the catalog; a separate `revalidateOnRecall` rule refuses a direct reactivation, so a recall path cannot skip the trial that a first-time candidate would face.
 
 Retirement must be automatic and must run on the same schedule as induction. Without it, the catalog is a ratchet.
 

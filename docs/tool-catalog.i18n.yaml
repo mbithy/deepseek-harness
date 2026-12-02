@@ -9,8 +9,8 @@
   en: 6cc2cd9ced70bb09
   zh: 1c0e6cb4ba2ed637
 /tool-schema-catalog/tool-package-map:
-  en: e979dd171ccf90dc
-  zh: f4cdd3410a43f51a
+  en: c785777ad9d72f75
+  zh: c838bb8477526ddd
 /tool-schema-catalog/deepseek-ai-dsh-tool-session-control:
   en: 79ab575ea6da86e2
   zh: 79ab575ea6da86e2
@@ -267,8 +267,26 @@
   en: be18a98a9d2642cd
   zh: be18a98a9d2642cd
 /tool-schema-catalog/deepseek-ai-dsh-context-report/context-report:
-  en: 0b46406431ad11cc
-  zh: 5c6109b7989a4a2f
+  en: 38f06fa720f12f9a
+  zh: 50762e37f139eb4a
+/tool-schema-catalog/deepseek-ai-dsh-repetition-miner:
+  en: 3bfb709a110a0f79
+  zh: 3bfb709a110a0f79
+/tool-schema-catalog/deepseek-ai-dsh-repetition-miner/repetition-report:
+  en: 80e4696dff32d923
+  zh: 820c1f7429a90a67
+/tool-schema-catalog/deepseek-ai-dsh-candidate-store:
+  en: f895b577a7a8093f
+  zh: f895b577a7a8093f
+/tool-schema-catalog/deepseek-ai-dsh-candidate-store/candidate-store:
+  en: cdae9f6e7841e3db
+  zh: 8b11938841b05472
+/tool-schema-catalog/deepseek-ai-dsh-settings-tuner:
+  en: b692599109c4e3f2
+  zh: b692599109c4e3f2
+/tool-schema-catalog/deepseek-ai-dsh-settings-tuner/settings-tuner:
+  en: 56e49c184c7ddf14
+  zh: 9e8755e29ada363f
 /tool-schema-catalog/deepseek-ai-dsh-experimental-tool-subagent-oar:
   en: 8daafae6faf7898e
   zh: 8daafae6faf7898e

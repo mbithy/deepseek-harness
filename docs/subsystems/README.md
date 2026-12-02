@@ -11,6 +11,9 @@ One page per subsystem of the DeepSeek Harness: what it is, the data structures 
 | [llm-streaming.md](llm-streaming.md) | the `packages/llm` conversation types — `Message`/`ContentBlock`, the assembled model request, the `StreamChunk` wire protocol and adapter contract, `BlockAssembler`, and the `LlmAdapter` provider contract |
 | [token-meter.md](token-meter.md) | immutable scalar and positional replay measurements with consumed-log revisions |
 | [context-report.md](context-report.md) | read-only focus profiles over persisted Sessions: request surfaces, component shares, tool-surface width, waste, token usage, and compaction shadowing |
+| [repetition-miner.md](repetition-miner.md) | read-only mining of repeated human requests and tool sequences in persisted Sessions: request shapes and clusters, artifact classes, watermarks, and the run record |
+| [candidate-store.md](candidate-store.md) | the induced-artifact lifecycle: measured promotion into a scanned skills directory, stale and archive retirement that keeps the evidence, deletion on request, and recall with an environment diff |
+| [idle-maintenance.md](idle-maintenance.md) | the scheduler-driven idle maintenance pass: the free watermark change check, the out-of-process scan child, the promotion-gated digest, and the one bounded change notice |
 | [scope.md](scope.md) | scoped registration identity, dispatch carriers, and the owned `Scope` context |
 | [typert.md](typert.md) | Remote invocation descriptors, lookup/Context declarations, Typert registries, and the Host Gateway/Client API boundaries |
 | [goal.md](goal.md) | persisted goal identity, lifecycle snapshots, activation, change records, and round attribution |
@@ -24,6 +27,7 @@ One page per subsystem of the DeepSeek Harness: what it is, the data structures 
 | [forge.md](forge.md) | Experimental code host change requests: provider contract, shared status polling, and Session bindings |
 | [harness-suite.md](harness-suite.md) | Experimental harness task suites: the on-disk format, the deterministic evolve/held-out split, and the `ctx.harnessSuite` API |
 | [harness-improvement.md](harness-improvement.md) | Experimental harness trials: candidate overlays, frozen rows, transport ordering, child execution, world verification, and the `ctx.harnessTrial` API |
+| [settings-tuner.md](settings-tuner.md) | Experimental settings tuning: one-field candidate overlays, admissibility over trial score and context per request, the token budget, the proposal, and the `ctx.settingsTuner` API |
 | [persistence.md](persistence.md) | the durability seam: `SessionPersistence`, the JSONL provider, `session/flush`, crash recovery, `SessionHeader` |
 | [settings.md](settings.md) | the user-settings seam: `SettingsNamespace` registration, layered resolution (defaults → composition `base` → user document), owner scopes, hot commits |
 | [credentials.md](credentials.md) | the credential seam: `CredentialRef` references (never values) in configuration, per-operation resolution, UI-safe `CredentialInfo`, provider source layers |

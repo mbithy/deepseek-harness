@@ -25,9 +25,13 @@ export const EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS: Readonly<Record<string, strin
   'packages/experimental/webhook-github': '@deepseek-ai/dsh-webhook-github',
   'packages/experimental/forge-gitlab': '@deepseek-ai/dsh-forge-gitlab',
   'packages/experimental/context-report': '@deepseek-ai/dsh-context-report',
+  'packages/experimental/repetition-miner': '@deepseek-ai/dsh-repetition-miner',
+  'packages/experimental/candidate-store': '@deepseek-ai/dsh-candidate-store',
+  'packages/experimental/idle-maintenance': '@deepseek-ai/dsh-idle-maintenance',
   'packages/experimental/deepseek-chat-import': '@deepseek-ai/dsh-deepseek-chat-import',
   'packages/experimental/harness-suite': '@deepseek-ai/dsh-harness-suite',
   'packages/experimental/harness-trial': '@deepseek-ai/dsh-harness-trial',
+  'packages/experimental/settings-tuner': '@deepseek-ai/dsh-settings-tuner',
   'packages/experimental/harness-improvement-bundle': '@deepseek-ai/dsh-harness-improvement-bundle',
 } satisfies Record<`packages/experimental/${string}`, `@deepseek-ai/dsh-${string}`>
 
